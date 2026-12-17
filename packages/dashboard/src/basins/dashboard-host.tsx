@@ -48,7 +48,7 @@ export interface DashboardLinkProps extends Omit<
 export type DashboardToast = ToastFn;
 
 export interface DashboardHost {
-  /* Bearer token for S2 requests: '' for a tokenless local server, null when unavailable. */
+  /* Bearer token for S2 requests: a non-empty placeholder for a tokenless local server, null when unavailable. */
   getToken: () => Promise<string | null>;
   /* S2 endpoints; undefined means the SDK defaults (s2.dev cloud). */
   endpoints?: S2EndpointsInit;

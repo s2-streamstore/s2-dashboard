@@ -48,7 +48,8 @@ const LiteLink = forwardRef<HTMLAnchorElement, DashboardLinkProps>(
 );
 
 const ORIGIN = window.location.origin;
-const getToken = async (): Promise<string> => '';
+// @s2-dev/streamstore >= 0.34 rejects an empty access token; s2-lite ignores auth.
+const getToken = async (): Promise<string> => 'lite';
 
 /* Same-origin s2-lite: no credentials, no cloud-only features. */
 export function LiteDashboardHost({
