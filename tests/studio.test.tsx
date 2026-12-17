@@ -57,12 +57,12 @@ beforeEach(() => {
     hasMore: false,
   }));
   vi.mocked(api.checkStreamTail).mockResolvedValue({
-    tail: { seqNum: 0, timestamp: new Date(0) },
+    tail: { seqNum: 0, timestamp: 0 },
   });
   vi.mocked(api.appendToStream).mockResolvedValue({
-    start: { seqNum: 0, timestamp: new Date(0) },
-    end: { seqNum: 1, timestamp: new Date(0) },
-    tail: { seqNum: 1, timestamp: new Date(0) },
+    start: { seqNum: 0, timestamp: 0 },
+    end: { seqNum: 1, timestamp: 0 },
+    tail: { seqNum: 1, timestamp: 0 },
   });
 });
 
@@ -128,7 +128,7 @@ it.each(['basin', 'account', 'stream'])(
         async *[Symbol.asyncIterator]() {
           yield {
             seqNum: 4,
-            timestamp: new Date(0),
+            timestamp: 0,
             body: 'old-basin',
             headers: [],
           };
@@ -156,9 +156,7 @@ it('ignores a late one-shot read after changing streams', async () => {
   recordView.addRecord.mockClear();
   await act(async () =>
     pending.resolve({
-      records: [
-        { seqNum: 5, timestamp: new Date(0), body: 'old-stream', headers: [] },
-      ],
+      records: [{ seqNum: 5, timestamp: 0, body: 'old-stream', headers: [] }],
     } as ReadBatch<'string'>)
   );
   expect(recordView.addRecord).not.toHaveBeenCalled();
@@ -179,10 +177,10 @@ it('does not read when the start position is invalid', async () => {
 
 it('offers to continue a one-shot read that stopped before the tail', async () => {
   vi.mocked(api.readStreamBatch).mockResolvedValue({
-    records: [{ seqNum: 999, timestamp: new Date(0), body: 'x', headers: [] }],
+    records: [{ seqNum: 999, timestamp: 0, body: 'x', headers: [] }],
   } as ReadBatch<'string'>);
   vi.mocked(api.checkStreamTail).mockResolvedValue({
-    tail: { seqNum: 2000, timestamp: new Date(0) },
+    tail: { seqNum: 2000, timestamp: 0 },
   });
   renderDashboard(<Studio />, { route: route('basin-a') });
   const user = userEvent.setup();
@@ -204,7 +202,7 @@ it('offers to continue a one-shot read that stopped before the tail', async () =
 it('drops the continue hint of a one-shot read superseded by a newer one', async () => {
   const tail = deferred<Awaited<ReturnType<typeof api.checkStreamTail>>>();
   vi.mocked(api.readStreamBatch).mockResolvedValue({
-    records: [{ seqNum: 999, timestamp: new Date(0), body: 'x', headers: [] }],
+    records: [{ seqNum: 999, timestamp: 0, body: 'x', headers: [] }],
   } as ReadBatch<'string'>);
   renderDashboard(<Studio />, { route: route('basin-a') });
   const user = userEvent.setup();
@@ -215,9 +213,7 @@ it('drops the continue hint of a one-shot read superseded by a newer one', async
   await user.click(screen.getByRole('button', { name: 'Read Once' }));
   await waitFor(() => expect(recordView.addRecord).toHaveBeenCalledTimes(2));
   recordView.addStatus.mockClear();
-  await act(async () =>
-    tail.resolve({ tail: { seqNum: 2000, timestamp: new Date(0) } })
-  );
+  await act(async () => tail.resolve({ tail: { seqNum: 2000, timestamp: 0 } }));
   expect(recordView.addStatus).not.toHaveBeenCalled();
 });
 
@@ -264,7 +260,7 @@ it('sends the session fencing token with an append', async () => {
 it('keeps the log streaming while an append runs', async () => {
   const queue: Array<{
     seqNum: number;
-    timestamp: Date;
+    timestamp: number;
     body: string;
     headers: never[];
   }> = [];
@@ -283,7 +279,7 @@ it('keeps the log streaming while an append runs', async () => {
   } as unknown as ReadSession<'string'>);
   const deliver = async (body: string, seqNum: number) => {
     await act(async () => {
-      queue.push({ seqNum, timestamp: new Date(0), body, headers: [] });
+      queue.push({ seqNum, timestamp: 0, body, headers: [] });
       const waiting = resume;
       resume = null;
       waiting?.();

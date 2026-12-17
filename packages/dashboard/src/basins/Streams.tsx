@@ -12,7 +12,7 @@ import CreateEditStreamDialog from './CreateEditStream';
 import { useIsMobile } from '../hooks/use-mobile';
 import { Input } from '../ui/input';
 import {
-  S2Error,
+  ServerError,
   type StreamConfig,
   type ListStreamsResponse,
 } from '@s2-dev/streamstore';
@@ -85,7 +85,7 @@ function StreamsList(): JSX.Element {
   // Stale URL (basin deleted, or lite restarted without durable storage):
   // the basin config 404s while list streams may still return an empty page.
   const basinNotFound =
-    basinConfigError instanceof S2Error && basinConfigError.status === 404;
+    basinConfigError instanceof ServerError && basinConfigError.status === 404;
 
   useEffect(() => {
     if (error) {

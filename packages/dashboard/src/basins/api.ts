@@ -174,7 +174,10 @@ export async function appendToStream(
     AppendRecord.string({
       body: record.body,
       headers: record.headers,
-      timestamp: record.timestamp,
+      timestamp:
+        record.timestamp instanceof Date
+          ? record.timestamp.getTime()
+          : record.timestamp,
     })
   );
 
