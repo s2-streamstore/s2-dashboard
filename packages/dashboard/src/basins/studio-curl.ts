@@ -31,11 +31,11 @@ function buildReadQueryParams(input: ReadInput): URLSearchParams {
   if (input.start?.from) {
     if ('seqNum' in input.start.from) {
       params.set('seq_num', String(input.start.from.seqNum));
-    } else if ('timestamp' in input.start.from) {
-      params.set(
-        'timestamp',
-        String(toEpochMillis(input.start.from.timestamp))
-      );
+    } else if (
+      'timestamp' in input.start.from &&
+      input.start.from.timestamp !== undefined
+    ) {
+      params.set('timestamp', String(input.start.from.timestamp));
     } else if ('tailOffset' in input.start.from) {
       params.set('tail_offset', String(input.start.from.tailOffset));
     }

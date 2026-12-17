@@ -14,7 +14,7 @@ import {
   ReadFrom,
   ReadInput,
   ReadLimits,
-  RangeNotSatisfiableError,
+  ReadUnwrittenError,
   StreamPosition,
 } from '@s2-dev/streamstore';
 import { useQuery } from 'react-query';
@@ -171,16 +171,12 @@ function formatTimestampDisplay(value: string): string {
   return formatUTCDateTime(parsed);
 }
 
-function toEpochMillis(value: number | Date): number {
-  return value instanceof Date ? value.getTime() : value;
-}
-
 function describeReadFrom(from: ReadFrom | undefined): string {
   if (from && 'seqNum' in from) {
     return `seq ${from.seqNum}`;
   }
-  if (from && 'timestamp' in from) {
-    return `timestamp ${toEpochMillis(from.timestamp)}`;
+  if (from && 'timestamp' in from && from.timestamp !== undefined) {
+    return `timestamp ${from.timestamp}`;
   }
   return 'the requested start';
 }
@@ -589,7 +585,7 @@ function StudioSession(): JSX.Element | null {
       if (!parsed) {
         return null;
       }
-      readFrom = { timestamp: parsed };
+      readFrom = { timestamp: parsed.getTime() };
     }
 
     let limits: ReadLimits | undefined;
@@ -809,11 +805,7 @@ function StudioSession(): JSX.Element | null {
       }
     } catch (error) {
       if (stale()) return;
-      if (
-        error instanceof RangeNotSatisfiableError &&
-        error.tail &&
-        input.start?.clamp
-      ) {
+      if (error instanceof ReadUnwrittenError && input.start?.clamp) {
         setTailInfo(error.tail);
         recordViewRef.current?.addStatus(
           'info',
