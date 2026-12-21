@@ -33,6 +33,7 @@ import { useTableSelection } from '../hooks/use-table-selection';
 import { useDashboardHost } from './dashboard-host';
 import { isDashboardSection } from '../lib/dashboard-routes';
 import { formatUTCDateTime } from '../lib/date-time';
+import { locationColorClass } from '../lib/location-color';
 
 interface TableBasinsProps {
   data: BasinInfo[];
@@ -200,7 +201,16 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
                 </TableCell>
                 {capabilities.locations && (
                   <TableCell className="text-nowrap">
-                    {basin.location ?? 'unspecified'}
+                    {basin.location ? (
+                      <span
+                        data-location={basin.location}
+                        className={locationColorClass(basin.location)}
+                      >
+                        {basin.location}
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">unspecified</span>
+                    )}
                   </TableCell>
                 )}
                 <TableCell className="hidden text-nowrap min-[1440px]:table-cell">
