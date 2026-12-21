@@ -32,6 +32,7 @@ import { Checkbox } from '../ui/checkbox';
 import { useTableSelection } from '../hooks/use-table-selection';
 import { useDashboardHost } from './dashboard-host';
 import { isDashboardSection } from '../lib/dashboard-routes';
+import { formatUTCDateTime } from '../lib/date-time';
 
 interface TableBasinsProps {
   data: BasinInfo[];
@@ -99,7 +100,7 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
         <TableHeader>
           <TableRow>
             {onSelectedBasinsChange && (
-              <TableHead className="w-14 pl-0">
+              <TableHead className="w-8 pl-4">
                 <Checkbox
                   checked={getHeaderCheckboxState()}
                   onCheckedChange={handleSelectAll}
@@ -108,12 +109,15 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
                 />
               </TableHead>
             )}
-            <TableHead className={onSelectedBasinsChange ? '' : 'pl-0'}>
+            <TableHead className={onSelectedBasinsChange ? '' : 'pl-4'}>
               Name
             </TableHead>
             <TableHead>State</TableHead>
             {capabilities.locations && <TableHead>Location</TableHead>}
-            <TableHead className="w-10 pr-0"></TableHead>
+            <TableHead className="hidden w-56 min-[1440px]:table-cell">
+              Created At (UTC)
+            </TableHead>
+            <TableHead className="w-14 pr-4 pl-0"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -124,11 +128,10 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
             return (
               <TableRow
                 key={basin.name}
-                // The selected basin's wash is drawn from `--foreground` rather than white, so it
+                // The selected basin's tint is drawn from `--foreground` rather than white, so it
                 // reads in the light theme too.
                 className={clsx(
-                  route.basinId === basin.name &&
-                    'via-foreground/[0.05] bg-linear-to-r from-transparent via-10% to-transparent'
+                  route.basinId === basin.name && 'bg-foreground/[0.06]'
                 )}
                 animate={{
                   opacity:
@@ -137,7 +140,7 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
                 whileHover={{ opacity: 1 }}
               >
                 {onSelectedBasinsChange && (
-                  <TableCell className="w-14 pt-3 pl-0">
+                  <TableCell className="w-8 pt-3 pl-4">
                     <Checkbox
                       checked={selectedBasins.has(basin.name)}
                       onCheckedChange={(checked) => {
@@ -151,10 +154,16 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
                 <TableCell
                   className={clsx(
                     'h-[57px]',
-                    onSelectedBasinsChange ? '' : 'pl-0'
+                    onSelectedBasinsChange ? '' : 'pl-4'
                   )}
                 >
-                  <motion.span layout className="inline-block">
+                  <motion.span
+                    layout
+                    className={clsx(
+                      'inline-block',
+                      route.basinId === basin.name && 'font-semibold'
+                    )}
+                  >
                     {!isDeleting ? (
                       <Link
                         href={
@@ -194,7 +203,10 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
                     {basin.location ?? 'unspecified'}
                   </TableCell>
                 )}
-                <TableCell className="pr-0 pl-2">
+                <TableCell className="hidden text-nowrap min-[1440px]:table-cell">
+                  {formatUTCDateTime(basin.createdAt)}
+                </TableCell>
+                <TableCell className="w-14 pr-4 pl-0">
                   {!isDeleting && (
                     <DropdownMenu modal={false}>
                       <DropdownMenuTrigger asChild>

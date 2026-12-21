@@ -98,8 +98,8 @@ export function DefaultLocationControl(): JSX.Element | null {
   };
 
   return (
-    <div className="text-muted-foreground flex items-center gap-2 text-sm">
-      <span className="hidden sm:inline">
+    <div className="text-muted-foreground flex shrink-0 items-center gap-2 text-sm">
+      <span className="hidden 2xl:inline">
         Default{' '}
         <TooltipProvider>
           <Tooltip>

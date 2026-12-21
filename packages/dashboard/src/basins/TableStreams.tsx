@@ -105,7 +105,7 @@ const TableStreams = ({ data, onSelectedStreamsChange }: TableStreamsProps) => {
         >
           <TableHeader>
             <TableRow>
-              <TableHead className="w-14 pl-0">
+              <TableHead className="w-8 pl-4">
                 <Checkbox
                   checked={getHeaderCheckboxState()}
                   onCheckedChange={handleSelectAll}
@@ -116,13 +116,13 @@ const TableStreams = ({ data, onSelectedStreamsChange }: TableStreamsProps) => {
               <TableHead>Name</TableHead>
               <TableHead className="w-24">State</TableHead>
               <TableHead className="w-56">Created At (UTC)</TableHead>
-              <TableHead className="w-14 pr-0"></TableHead>
+              <TableHead className="w-14 pr-4 pl-0"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.map((stream) => (
               <TableRow key={stream.name} className="h-[57px]">
-                <TableCell className="w-14 pt-3 pl-0">
+                <TableCell className="w-8 pt-3 pl-4">
                   <Checkbox
                     checked={selectedStreams.has(stream.name)}
                     onCheckedChange={(checked) => {
@@ -185,8 +185,10 @@ const TableStreams = ({ data, onSelectedStreamsChange }: TableStreamsProps) => {
                     {stream.deletedAt ? 'Deleting' : 'Active'}
                   </span>
                 </TableCell>
-                <TableCell>{formatUTCDateTime(stream.createdAt)}</TableCell>
-                <TableCell className="w-10 pr-0">
+                <TableCell className="text-nowrap">
+                  {formatUTCDateTime(stream.createdAt)}
+                </TableCell>
+                <TableCell className="w-14 pr-4 pl-0">
                   {!stream.deletedAt && (
                     <DropdownMenu modal={false}>
                       <DropdownMenuTrigger asChild>
