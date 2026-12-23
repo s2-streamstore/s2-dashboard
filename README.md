@@ -20,6 +20,9 @@ The regression tests cover pagination and account changes, Studio stream isolati
 encryption metadata and copied requests, append preconditions, selector errors,
 file input modes, and theme preferences when browser storage is unavailable.
 
+pnpm skips npm versions less than 3 days old, except `@s2-dev/*`. For an urgent fix,
+add `--config.minimum-release-age=0` to the command and review the lockfile diff.
+
 ## Releasing
 
 Every push to `main` rebuilds `apps/lite/dist` and tags `v<version>` from

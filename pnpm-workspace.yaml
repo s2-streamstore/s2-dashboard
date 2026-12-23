@@ -1,3 +1,7 @@
 packages:
   - packages/*
   - apps/*
+# Wait 3 days before taking a new npm version.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - '@s2-dev/*'
