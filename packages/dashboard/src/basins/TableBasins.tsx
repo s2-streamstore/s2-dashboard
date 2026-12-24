@@ -116,7 +116,7 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
             <TableHead>State</TableHead>
             {capabilities.locations && <TableHead>Location</TableHead>}
             <TableHead className="hidden w-36 @min-[30rem]:table-cell">
-              Created At
+              Created
             </TableHead>
             <TableHead className="w-14 pr-4 pl-0"></TableHead>
           </TableRow>
