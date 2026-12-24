@@ -1,4 +1,5 @@
 'use client';
+import { motion } from 'motion/react';
 import { Button } from '../ui/button';
 import { fetchStreamsData, getBasinConfig } from './api';
 import { ArrowLeft, Plus, SquareTerminal, Trash2, X } from 'lucide-react';
@@ -111,8 +112,39 @@ function StreamsList(): JSX.Element {
     localStreams.length > 0 ||
     debouncedSearchTerm.length > 0;
 
+  const streamActions = hasStreamActions ? (
+    <div className="ml-auto flex flex-wrap items-center gap-2 max-[800px]:basis-full max-[800px]:justify-end">
+      {selectedStreams.length > 0 && (
+        <Button
+          onClick={() => setDeleteDialogOpen(true)}
+          size="sm"
+          variant="destructive"
+        >
+          <Trash2 className="mr-1 h-4 w-4" />
+          Delete{' '}
+          {selectedStreams.length > 1 ? `(${selectedStreams.length})` : ''}
+        </Button>
+      )}
+      {/* Kept visible during an active search: a search matching
+          nothing still renders the table, not the empty-state CTA,
+          so gating on the row count alone would leave no way to
+          create a stream. */}
+      {(localStreams.length > 0 || debouncedSearchTerm.length > 0) && (
+        <Button onClick={() => setCreateEditStreamFormOpen(true)} size="sm">
+          <Plus />
+          Create Stream
+        </Button>
+      )}
+    </div>
+  ) : null;
+
   return (
-    <aside className="bg-background flex w-full min-w-0 flex-1 flex-col gap-3 px-4 pt-2 pb-0 [&:not(:only-child)]:sticky [&:not(:only-child)]:top-14 [&:not(:only-child)]:h-[calc(100vh-56px)] [&:not(:only-child)]:max-h-[calc(100vh-56px)] [&:not(:only-child)]:overflow-y-auto [&:not(:only-child)]:border-l">
+    <motion.aside
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+      className="bg-background flex w-full min-w-0 flex-1 flex-col gap-3 px-4 pt-2 pb-0 [&:not(:only-child)]:sticky [&:not(:only-child)]:top-14 [&:not(:only-child)]:h-[calc(100vh-56px)] [&:not(:only-child)]:max-h-[calc(100vh-56px)] [&:not(:only-child)]:overflow-y-auto [&:not(:only-child)]:border-l"
+    >
       {basinNotFound ? (
         <EmptyList
           title={`Basin "${route.basinId}" was not found`}
@@ -129,7 +161,9 @@ function StreamsList(): JSX.Element {
         <Loading />
       ) : (
         <>
-          <div className="flex min-w-0 items-center gap-2">
+          <div
+            className={`flex min-h-9 min-w-0 items-center gap-2 ${BasinMetrics ? '' : 'flex-wrap'}`}
+          >
             {!isMobile && (
               <Button
                 size="sm"
@@ -153,6 +187,7 @@ function StreamsList(): JSX.Element {
                 Studio
               </Link>
             </Button>
+            {!BasinMetrics && streamActions}
           </div>
           <Tabs
             defaultValue={
@@ -160,45 +195,15 @@ function StreamsList(): JSX.Element {
             }
             className="contents"
           >
-            <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-3">
-              <TabsList className="h-9 w-fit shrink-0">
-                <TabsTrigger value="streams">Streams</TabsTrigger>
-                {BasinMetrics && (
+            {BasinMetrics && (
+              <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-3">
+                <TabsList className="h-9 w-fit shrink-0">
+                  <TabsTrigger value="streams">Streams</TabsTrigger>
                   <TabsTrigger value="metrics">Metrics</TabsTrigger>
-                )}
-              </TabsList>
-              {hasStreamActions && (
-                <div className="ml-auto flex flex-wrap items-center gap-2 max-[800px]:basis-full max-[800px]:justify-end">
-                  {selectedStreams.length > 0 && (
-                    <Button
-                      onClick={() => setDeleteDialogOpen(true)}
-                      size="sm"
-                      variant="destructive"
-                    >
-                      <Trash2 className="mr-1 h-4 w-4" />
-                      Delete{' '}
-                      {selectedStreams.length > 1
-                        ? `(${selectedStreams.length})`
-                        : ''}
-                    </Button>
-                  )}
-                  {/* Kept visible during an active search: a search matching
-                      nothing still renders the table, not the empty-state CTA,
-                      so gating on the row count alone would leave no way to
-                      create a stream. */}
-                  {(localStreams.length > 0 ||
-                    debouncedSearchTerm.length > 0) && (
-                    <Button
-                      onClick={() => setCreateEditStreamFormOpen(true)}
-                      size="sm"
-                    >
-                      <Plus />
-                      Create Stream
-                    </Button>
-                  )}
-                </div>
-              )}
-            </div>
+                </TabsList>
+                {streamActions}
+              </div>
+            )}
             <TabsContent value="streams" className="min-w-0 space-y-2">
               {(localStreams.length !== 0 ||
                 debouncedSearchTerm.length > 0 ||
@@ -269,6 +274,6 @@ function StreamsList(): JSX.Element {
           )}
         </>
       )}
-    </aside>
+    </motion.aside>
   );
 }

@@ -159,7 +159,6 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
                   )}
                 >
                   <motion.span
-                    layout
                     className={clsx(
                       'inline-block',
                       route.basinId === basin.name && 'font-semibold'
