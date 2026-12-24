@@ -47,6 +47,12 @@ const notFound = (what: string) =>
     { status: 404 }
   );
 
+const conflict = (what: string) =>
+  HttpResponse.json(
+    { code: 'resource_already_exists', message: `${what} already exists` },
+    { status: 409 }
+  );
+
 function basinStreams(request: Request): StreamFixture[] | undefined {
   const name = request.headers.get('s2-basin');
   return name ? streams[name] : undefined;
@@ -82,6 +88,7 @@ export const handlers = [
     const blocked = await gate();
     if (blocked) return blocked;
     const { basin } = (await request.json()) as { basin: string };
+    if (basins.some((b) => b.name === basin)) return conflict('Basin');
     const created: BasinFixture = {
       name: basin,
       location: null,
@@ -124,6 +131,7 @@ export const handlers = [
     const list = basinStreams(request);
     if (!list) return notFound('Basin');
     const { stream } = (await request.json()) as { stream: string };
+    if (list.some((s) => s.name === stream)) return conflict('Stream');
     const created: StreamFixture = {
       name: stream,
       created_at: new Date().toISOString(),
