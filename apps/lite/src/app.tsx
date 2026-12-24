@@ -182,7 +182,7 @@ function Header({ route }: { route: ParsedRoute }): ReactElement {
   );
 }
 
-function View({
+export function View({
   view,
 }: {
   view: ReturnType<typeof parseRoute>['view'];

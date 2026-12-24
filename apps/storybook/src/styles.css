@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@s2-dev/dashboard/theme.css';
+@source '../../../packages/dashboard/src';
+@source '../../lite/src';
+@source '.';

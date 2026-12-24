@@ -1,2 +1,4 @@
 dist/
 pnpm-lock.yaml
+apps/storybook/public/
+apps/storybook/storybook-static/
