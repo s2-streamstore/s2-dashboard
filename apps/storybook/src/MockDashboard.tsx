@@ -84,6 +84,40 @@ export function MockDashboard({
   return (
     <QueryClientProvider client={queryClient}>
       <DashboardHostProvider value={host}>
+        <nav
+          aria-label="Breadcrumb"
+          className="text-muted-foreground flex h-14 items-center gap-2 border-b px-4 text-sm"
+        >
+          {route.basinId ? (
+            <>
+              <host.Link
+                className="hover:text-foreground"
+                href="/dashboard/basins"
+              >
+                Basins
+              </host.Link>
+              <span aria-hidden>/</span>
+              {route.view === 'studio' ? (
+                <>
+                  <host.Link
+                    className="hover:text-foreground truncate"
+                    href={`/dashboard/basins/${encodeURIComponent(route.basinId)}`}
+                  >
+                    {route.basinId}
+                  </host.Link>
+                  <span aria-hidden>/</span>
+                  <span aria-current="page">Studio</span>
+                </>
+              ) : (
+                <span aria-current="page" className="truncate">
+                  {route.basinId}
+                </span>
+              )}
+            </>
+          ) : (
+            'Basins'
+          )}
+        </nav>
         {children(route)}
         <Toaster />
       </DashboardHostProvider>
