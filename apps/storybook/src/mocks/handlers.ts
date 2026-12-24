@@ -23,10 +23,18 @@ let basins: BasinFixture[] = [];
 let streams: Record<string, StreamFixture[]> = {};
 
 /** Fresh fixtures per story, so creates and deletes don't leak between them. */
-export function resetScenario(next: Scenario): void {
+export function resetScenario(next: Scenario, basinId?: string): void {
   scenario = next;
-  basins = next.state === 'empty' ? [] : structuredClone(BASINS);
-  streams = next.state === 'empty' ? {} : structuredClone(STREAMS);
+  basins = structuredClone(BASINS);
+  streams = structuredClone(STREAMS);
+  if (next.state === 'empty') {
+    if (basinId) {
+      streams[basinId] = [];
+    } else {
+      basins = [];
+      streams = {};
+    }
+  }
 }
 
 async function gate(): Promise<Response | null> {

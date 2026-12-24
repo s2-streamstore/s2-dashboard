@@ -2,6 +2,7 @@ import type { Preview } from '@storybook/react-vite';
 import MockDate from 'mockdate';
 import { mswLoader } from 'msw-storybook-addon/csf3';
 import { setupWorker } from 'msw/browser';
+import { parseRoute } from '../../lite/src/router';
 import { PREVIEW_NOW } from '../src/mocks/fixtures';
 import { handlers, resetScenario } from '../src/mocks/handlers';
 import '../src/styles.css';
@@ -76,10 +77,13 @@ const preview: Preview = {
         activeStory = key;
         MockDate.set(PREVIEW_NOW);
         localStorage.clear();
-        resetScenario({
-          state: context.args.state ?? 'ready',
-          delayMs: context.args.delayMs ?? 0,
-        });
+        resetScenario(
+          {
+            state: context.args.state ?? 'ready',
+            delayMs: context.args.delayMs ?? 0,
+          },
+          parseRoute(context.args.path ?? '/dashboard/basins').basinId
+        );
       }
       document.documentElement.classList.toggle(
         'dark',
