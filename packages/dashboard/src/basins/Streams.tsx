@@ -4,7 +4,7 @@ import { Button } from '../ui/button';
 import { fetchStreamsData, getBasinConfig } from './api';
 import { ArrowLeft, Plus, SquareTerminal, Trash2, X } from 'lucide-react';
 import { useInfiniteQuery, useQuery } from 'react-query';
-import Loading from '../components/Loading';
+import { FADE_IN } from '../lib/motion';
 import EmptyList from '../components/EmptyList';
 import { toast } from '../ui/use-toast';
 import TableStreams from './TableStreams';
@@ -26,7 +26,17 @@ const STREAMS_PER_PAGE = 25;
 
 export default function Streams(): JSX.Element {
   const { scopeKey, route } = useDashboardHost();
-  return <StreamsList key={JSON.stringify([scopeKey, route.basinId])} />;
+  // The pane stays mounted across basin switches; only the list remounts.
+  return (
+    <motion.aside
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      className="bg-background flex w-full min-w-0 flex-1 flex-col gap-3 px-4 pt-2 pb-0 [&:not(:only-child)]:sticky [&:not(:only-child)]:top-14 [&:not(:only-child)]:h-[calc(100vh-56px)] [&:not(:only-child)]:max-h-[calc(100vh-56px)] [&:not(:only-child)]:overflow-y-auto [&:not(:only-child)]:border-l"
+    >
+      <StreamsList key={JSON.stringify([scopeKey, route.basinId])} />
+    </motion.aside>
+  );
 }
 
 function StreamsList(): JSX.Element {
@@ -113,7 +123,12 @@ function StreamsList(): JSX.Element {
     debouncedSearchTerm.length > 0;
 
   const streamActions = hasStreamActions ? (
-    <div className="ml-auto flex flex-wrap items-center gap-2 max-[800px]:basis-full max-[800px]:justify-end">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={FADE_IN}
+      className="ml-auto flex flex-wrap items-center gap-2 max-[800px]:basis-full max-[800px]:justify-end"
+    >
       {selectedStreams.length > 0 && (
         <Button
           onClick={() => setDeleteDialogOpen(true)}
@@ -135,16 +150,11 @@ function StreamsList(): JSX.Element {
           Create Stream
         </Button>
       )}
-    </div>
+    </motion.div>
   ) : null;
 
   return (
-    <motion.aside
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.15 }}
-      className="bg-background flex w-full min-w-0 flex-1 flex-col gap-3 px-4 pt-2 pb-0 [&:not(:only-child)]:sticky [&:not(:only-child)]:top-14 [&:not(:only-child)]:h-[calc(100vh-56px)] [&:not(:only-child)]:max-h-[calc(100vh-56px)] [&:not(:only-child)]:overflow-y-auto [&:not(:only-child)]:border-l"
-    >
+    <>
       {basinNotFound ? (
         <EmptyList
           title={`Basin "${route.basinId}" was not found`}
@@ -155,12 +165,21 @@ function StreamsList(): JSX.Element {
             onClick: () => navigate('/dashboard/basins'),
           }}
         />
-      ) : isLoading &&
-        localStreams.length === 0 &&
-        debouncedSearchTerm.length === 0 ? (
-        <Loading />
       ) : (
         <>
+          {isMobile && (
+            <nav className="text-muted-foreground -mb-1 flex items-center gap-1.5 text-sm">
+              <Link
+                href={`/dashboard/${isBasinsRoute ? 'basins' : 'metrics'}`}
+                className="hover:text-foreground flex items-center gap-1 transition-colors"
+              >
+                <ArrowLeft className="size-4" />
+                {isBasinsRoute ? 'Basins' : 'Metrics'}
+              </Link>
+              <span>/</span>
+              <span className="text-foreground">Streams</span>
+            </nav>
+          )}
           <div
             className={`flex min-h-9 min-w-0 items-center gap-2 ${BasinMetrics ? '' : 'flex-wrap'}`}
           >
@@ -176,9 +195,14 @@ function StreamsList(): JSX.Element {
                 <X />
               </Button>
             )}
-            <h1 className="min-w-0 flex-1 truncate text-2xl tracking-tight">
+            <motion.h1
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={FADE_IN}
+              className="min-w-0 flex-1 truncate text-2xl tracking-tight"
+            >
               {route.basinId}
-            </h1>
+            </motion.h1>
             <Button size="sm" variant="outline" asChild className="shrink-0">
               <Link
                 href={`/dashboard/basins/${encodeURIComponent(route.basinId ?? '')}/studio`}
@@ -274,6 +298,6 @@ function StreamsList(): JSX.Element {
           )}
         </>
       )}
-    </motion.aside>
+    </>
   );
 }

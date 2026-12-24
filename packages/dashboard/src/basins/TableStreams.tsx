@@ -41,6 +41,7 @@ import {
   TooltipTrigger,
 } from '../ui/tooltip';
 import { formatUTCDateTime } from '../lib/date-time';
+import { FADE_IN } from '../lib/motion';
 
 interface TableStreamsProps {
   data: StreamInfo[];
@@ -119,7 +120,11 @@ const TableStreams = ({ data, onSelectedStreamsChange }: TableStreamsProps) => {
               <TableHead className="w-14 pr-4 pl-0"></TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={FADE_IN}
+          >
             {data.map((stream) => (
               <TableRow key={stream.name} className="h-[57px]">
                 <TableCell className="w-8 pt-3 pl-4">
