@@ -76,7 +76,6 @@ const preview: Preview = {
       if (activeStory !== key) {
         activeStory = key;
         MockDate.set(PREVIEW_NOW);
-        localStorage.clear();
         resetScenario(
           {
             state: context.args.state ?? 'ready',

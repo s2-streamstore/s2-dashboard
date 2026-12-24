@@ -18,27 +18,27 @@ export interface Scenario {
   delayMs: number;
 }
 
-let scenario: Scenario = { state: 'ready', delayMs: 0 };
-let basins: BasinFixture[] = [];
-let streams: Record<string, StreamFixture[]> = {};
-
-/** Fresh fixtures per story, so creates and deletes don't leak between them. */
-export function resetScenario(next: Scenario, basinId?: string): void {
-  scenario = next;
-  basins = structuredClone(BASINS);
-  streams = structuredClone(STREAMS);
-  if (next.state === 'empty') {
-    if (basinId) {
-      streams[basinId] = [];
-    } else {
-      basins = [];
-      streams = {};
-    }
-  }
+interface Fixtures extends Scenario {
+  basins: BasinFixture[];
+  streams: Record<string, StreamFixture[]>;
 }
 
-async function gate(): Promise<Response | null> {
-  if (scenario.state === 'loading') await delay('infinite');
+let current: Fixtures;
+
+/** Each request keeps the fixtures it started with, even across a story switch. */
+export function resetScenario(next: Scenario, basinId?: string): void {
+  const empty = next.state === 'empty';
+  const basins = empty && !basinId ? [] : structuredClone(BASINS);
+  const streams: Record<string, StreamFixture[]> = {};
+  for (const { name } of basins) {
+    streams[name] =
+      empty && name === basinId ? [] : structuredClone(STREAMS[name] ?? []);
+  }
+  current = { ...next, basins, streams };
+}
+
+async function gate(): Promise<Fixtures | Response> {
+  const scenario = current;
   await delay(scenario.delayMs);
   if (scenario.state === 'error') {
     return HttpResponse.json(
@@ -46,7 +46,7 @@ async function gate(): Promise<Response | null> {
       { status: 500 }
     );
   }
-  return null;
+  return scenario;
 }
 
 const notFound = (what: string) =>
@@ -61,7 +61,10 @@ const conflict = (what: string) =>
     { status: 409 }
   );
 
-function basinStreams(request: Request): StreamFixture[] | undefined {
+function basinStreams(
+  { streams }: Fixtures,
+  request: Request
+): StreamFixture[] | undefined {
   const name = request.headers.get('s2-basin');
   return name ? streams[name] : undefined;
 }
@@ -86,17 +89,17 @@ export const handlers = [
   http.get('/dashboard/config.json', () => HttpResponse.json(SERVER_INFO)),
 
   http.get('/v1/basins', async ({ request }) => {
-    const blocked = await gate();
-    if (blocked) return blocked;
-    const page = paginate(basins, new URL(request.url), (b) => b.name);
+    const data = await gate();
+    if (data instanceof Response) return data;
+    const page = paginate(data.basins, new URL(request.url), (b) => b.name);
     return HttpResponse.json({ basins: page.items, has_more: page.hasMore });
   }),
 
   http.post('/v1/basins', async ({ request }) => {
-    const blocked = await gate();
-    if (blocked) return blocked;
+    const data = await gate();
+    if (data instanceof Response) return data;
     const { basin } = (await request.json()) as { basin: string };
-    if (basins.some((b) => b.name === basin)) return conflict('Basin');
+    if (data.basins.some((b) => b.name === basin)) return conflict('Basin');
     const created: BasinFixture = {
       name: basin,
       location: null,
@@ -104,39 +107,41 @@ export const handlers = [
       deleted_at: null,
       state: 'active',
     };
-    basins = [...basins, created].sort((a, b) => a.name.localeCompare(b.name));
-    streams[basin] = [];
+    data.basins = [...data.basins, created].sort((a, b) =>
+      a.name.localeCompare(b.name)
+    );
+    data.streams[basin] = [];
     return HttpResponse.json(created, { status: 201 });
   }),
 
   http.get('/v1/basins/:basin', async ({ params }) => {
-    const blocked = await gate();
-    if (blocked) return blocked;
-    return basins.some((b) => b.name === params.basin)
+    const data = await gate();
+    if (data instanceof Response) return data;
+    return data.basins.some((b) => b.name === params.basin)
       ? HttpResponse.json(BASIN_CONFIG)
       : notFound('Basin');
   }),
 
   http.delete('/v1/basins/:basin', async ({ params }) => {
-    const blocked = await gate();
-    if (blocked) return blocked;
-    basins = basins.filter((b) => b.name !== params.basin);
+    const data = await gate();
+    if (data instanceof Response) return data;
+    data.basins = data.basins.filter((b) => b.name !== params.basin);
     return new HttpResponse(null, { status: 202 });
   }),
 
   http.get('/v1/streams', async ({ request }) => {
-    const blocked = await gate();
-    if (blocked) return blocked;
-    const list = basinStreams(request);
+    const data = await gate();
+    if (data instanceof Response) return data;
+    const list = basinStreams(data, request);
     if (!list) return notFound('Basin');
     const page = paginate(list, new URL(request.url), (s) => s.name);
     return HttpResponse.json({ streams: page.items, has_more: page.hasMore });
   }),
 
   http.post('/v1/streams', async ({ request }) => {
-    const blocked = await gate();
-    if (blocked) return blocked;
-    const list = basinStreams(request);
+    const data = await gate();
+    if (data instanceof Response) return data;
+    const list = basinStreams(data, request);
     if (!list) return notFound('Basin');
     const { stream } = (await request.json()) as { stream: string };
     if (list.some((s) => s.name === stream)) return conflict('Stream');
@@ -152,9 +157,11 @@ export const handlers = [
   }),
 
   http.get('/v1/streams/:stream/records/tail', async ({ request, params }) => {
-    const blocked = await gate();
-    if (blocked) return blocked;
-    const found = basinStreams(request)?.find((s) => s.name === params.stream);
+    const data = await gate();
+    if (data instanceof Response) return data;
+    const found = basinStreams(data, request)?.find(
+      (s) => s.name === params.stream
+    );
     if (!found) return notFound('Stream');
     return HttpResponse.json({
       tail: { seq_num: 42, timestamp: Date.now() - 5 * 60_000 },
@@ -162,18 +169,22 @@ export const handlers = [
   }),
 
   http.get('/v1/streams/:stream', async ({ request, params }) => {
-    const blocked = await gate();
-    if (blocked) return blocked;
-    const found = basinStreams(request)?.some((s) => s.name === params.stream);
+    const data = await gate();
+    if (data instanceof Response) return data;
+    const found = basinStreams(data, request)?.some(
+      (s) => s.name === params.stream
+    );
     return found ? HttpResponse.json(STREAM_CONFIG) : notFound('Stream');
   }),
 
   http.delete('/v1/streams/:stream', async ({ request, params }) => {
-    const blocked = await gate();
-    if (blocked) return blocked;
+    const data = await gate();
+    if (data instanceof Response) return data;
     const name = request.headers.get('s2-basin');
-    if (!name || !streams[name]) return notFound('Basin');
-    streams[name] = streams[name].filter((s) => s.name !== params.stream);
+    if (!name || !data.streams[name]) return notFound('Basin');
+    data.streams[name] = data.streams[name].filter(
+      (s) => s.name !== params.stream
+    );
     return new HttpResponse(null, { status: 202 });
   }),
 

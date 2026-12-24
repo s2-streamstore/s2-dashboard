@@ -9,8 +9,8 @@ const meta: Meta<StoryArgs> = {
   title: 'Lite',
   args: { path: '/dashboard/basins', state: 'ready', delayMs: 0 },
   argTypes,
-  render: ({ path }) => (
-    <MockDashboard path={path}>
+  render: ({ path, state }) => (
+    <MockDashboard path={path} loading={state === 'loading'}>
       {(route) => (
         <main className="mx-auto w-full max-w-screen-2xl p-4">
           <View view={route.view} />

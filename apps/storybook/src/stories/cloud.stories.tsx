@@ -32,8 +32,8 @@ const meta: Meta<StoryArgs> = {
   },
   argTypes,
   globals: viewport('w1920'),
-  render: ({ path }) => (
-    <MockDashboard path={path} slots={SLOTS}>
+  render: ({ path, state }) => (
+    <MockDashboard path={path} loading={state === 'loading'} slots={SLOTS}>
       {(route) => (
         <main className="w-full p-4">
           <View view={route.view} />

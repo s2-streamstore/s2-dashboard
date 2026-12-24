@@ -2,7 +2,9 @@ import {
   forwardRef,
   type ReactElement,
   type ReactNode,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { QueryClient, QueryClientProvider } from 'react-query';
@@ -12,12 +14,14 @@ import {
   type DashboardLinkProps,
   type DashboardSlots,
   Toaster,
+  useToast,
 } from '@s2-dev/dashboard';
 import { parseRoute, type ParsedRoute } from '../../lite/src/router';
 
 export interface MockDashboardProps {
   /* Starting route, e.g. `/dashboard/basins/demo-basin-one`. */
   path: string;
+  loading: boolean;
   /* Cloud-only tabs; s2.dev passes both. */
   slots?: DashboardSlots;
   children: (route: ParsedRoute) => ReactNode;
@@ -30,6 +34,7 @@ export interface MockDashboardProps {
  */
 export function MockDashboard({
   path,
+  loading,
   slots,
   children,
 }: MockDashboardProps): ReactElement {
@@ -53,7 +58,15 @@ export function MockDashboard({
             href={href}
             onClick={(event) => {
               onClick?.(event);
-              if (!event.defaultPrevented && !event.metaKey) {
+              if (
+                event.button === 0 &&
+                !event.defaultPrevented &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.shiftKey &&
+                !event.altKey &&
+                !rest.target
+              ) {
                 event.preventDefault();
                 setHref(href);
               }
@@ -64,7 +77,9 @@ export function MockDashboard({
       }
     );
     return {
-      getToken: async () => 'storybook',
+      // Stay pending before the SDK starts its request timeout.
+      getToken: () =>
+        loading ? new Promise<string>(() => {}) : Promise.resolve('storybook'),
       endpoints: { account: location.origin, basin: location.origin },
       scopeKey: 'storybook',
       capabilities: { locations: false, storageClasses: false },
@@ -79,7 +94,7 @@ export function MockDashboard({
     };
     // `route` is derived from `href`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [href, slots]);
+  }, [href, loading, slots]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -119,8 +134,20 @@ export function MockDashboard({
           )}
         </nav>
         {children(route)}
-        <Toaster />
+        <StoryToaster />
       </DashboardHostProvider>
     </QueryClientProvider>
   );
+}
+
+// The dashboard stores toasts outside React. Clear them before Toaster
+// reads its initial snapshot, even when React replaces stories in one commit.
+function StoryToaster() {
+  const dismiss = useRef(useToast().dismiss);
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    dismiss.current();
+    setReady(true);
+  }, []);
+  return ready ? <Toaster /> : null;
 }
