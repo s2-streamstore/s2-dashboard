@@ -1,6 +1,9 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { resolveLiteBuildVersions } from './build-versions';
+
+const { dashboardVersion, sdkVersion } = resolveLiteBuildVersions();
 
 // Served by s2-lite under /dashboard. Assets keep Vite's content hashes so a
 // new build bypasses the one-hour cache lite puts on /dashboard/assets/*;
@@ -10,6 +13,10 @@ export default defineConfig(({ mode }) => {
   const liteUrl = loadEnv(mode, '.', 'S2_LITE_URL').S2_LITE_URL;
   return {
     base: '/dashboard/',
+    define: {
+      __DASHBOARD_VERSION__: JSON.stringify(dashboardVersion),
+      __SDK_VERSION__: JSON.stringify(sdkVersion),
+    },
     plugins: [react(), tailwindcss()],
     server: {
       proxy: liteUrl

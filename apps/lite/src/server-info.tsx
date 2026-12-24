@@ -1,6 +1,9 @@
 import { type ReactElement } from 'react';
 import { useQuery } from 'react-query';
 
+declare const __DASHBOARD_VERSION__: string;
+declare const __SDK_VERSION__: string;
+
 export type StoreInfo =
   | { kind: 'memory' }
   | { kind: 'local'; root: string }
@@ -81,6 +84,25 @@ export function StoreChip(): ReactElement | null {
   );
 }
 
+function ExternalLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}): ReactElement {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="decoration-muted-foreground hover:decoration-foreground underline underline-offset-4"
+    >
+      {children}
+    </a>
+  );
+}
+
 function Row({
   label,
   children,
@@ -133,14 +155,25 @@ export function ServerPage(): ReactElement {
       )}
       <dl className="rounded-md border px-3">
         <Row label="Version">
-          <a
+          <ExternalLink
             href={`https://github.com/s2-streamstore/s2/tree/s2-lite-v${data.version}`}
-            target="_blank"
-            rel="noreferrer"
-            className="decoration-muted-foreground hover:decoration-foreground underline underline-offset-4"
           >
             {data.version}
-          </a>
+          </ExternalLink>
+        </Row>
+        <Row label="Dashboard">
+          <ExternalLink
+            href={`https://github.com/s2-streamstore/s2-dashboard/tree/v${__DASHBOARD_VERSION__}`}
+          >
+            {__DASHBOARD_VERSION__}
+          </ExternalLink>
+        </Row>
+        <Row label="TypeScript SDK">
+          <ExternalLink
+            href={`https://github.com/s2-streamstore/s2-sdk-typescript/tree/@s2-dev/streamstore@${__SDK_VERSION__}`}
+          >
+            {__SDK_VERSION__}
+          </ExternalLink>
         </Row>
         <Row label="Started">
           {data.started_at.replace('T', ' ').slice(0, 19)} UTC
@@ -165,15 +198,7 @@ export function ServerPage(): ReactElement {
       </dl>
       <p className="text-muted-foreground text-sm">
         s2-lite is the single-node version of S2. The hosted service is at{' '}
-        <a
-          href="https://s2.dev"
-          target="_blank"
-          rel="noreferrer"
-          className="decoration-muted-foreground hover:decoration-foreground underline underline-offset-4"
-        >
-          s2.dev
-        </a>
-        .
+        <ExternalLink href="https://s2.dev">s2.dev</ExternalLink>.
       </p>
     </div>
   );
