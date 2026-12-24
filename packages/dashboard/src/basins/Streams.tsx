@@ -78,7 +78,11 @@ function StreamsList(): JSX.Element {
     );
   const localStreams = data?.pages.flatMap((page) => page.streams) ?? [];
 
-  const { data: defaultStreamConfig, error: basinConfigError } = useQuery(
+  const {
+    data: defaultStreamConfig,
+    isLoading: loadingConfig,
+    error: basinConfigError,
+  } = useQuery(
     ['basin-config', scopeKey, route.basinId],
     async (): Promise<StreamConfig | null | undefined> => {
       const s2 = await getClient();
@@ -259,7 +263,7 @@ function StreamsList(): JSX.Element {
               </TabsContent>
             )}
           </Tabs>
-          {createEditStreamFormOpen && basinId && (
+          {createEditStreamFormOpen && !loadingConfig && basinId && (
             <CreateEditStreamDialog
               data={null}
               defaultConfig={defaultStreamConfig}
