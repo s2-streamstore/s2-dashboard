@@ -5,11 +5,17 @@ import { cn } from '../lib/utils';
 
 const Table = React.forwardRef<HTMLTableElement, HTMLMotionProps<'table'>>(
   ({ className, ...props }, ref) => (
-    <motion.div layout className="relative w-full overflow-auto">
+    <motion.div
+      layout
+      className="relative -mx-4 w-[calc(100%+2rem)] overflow-auto"
+    >
       <motion.table
         layout
         ref={ref}
-        className={cn('w-full caption-bottom text-sm', className)}
+        className={cn(
+          'w-full caption-bottom text-sm max-[1024px]:min-w-[44rem]',
+          className
+        )}
         {...props}
       />
     </motion.div>
@@ -79,7 +85,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, HTMLMotionProps<'th'>>(
       layout="preserve-aspect"
       ref={ref}
       className={cn(
-        'text-muted-foreground h-12 px-6 text-left align-middle text-xs font-normal tracking-wider uppercase [&:has([role=checkbox])]:pr-0',
+        'text-muted-foreground h-12 px-3 text-left align-middle text-xs font-normal tracking-wider uppercase [&:has([role=checkbox])]:pr-0',
         className
       )}
       {...props}
@@ -94,7 +100,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, HTMLMotionProps<'td'>>(
       layout="preserve-aspect"
       ref={ref}
       className={cn(
-        'p-2 px-6 align-middle [&:has([role=checkbox])]:pr-0',
+        'p-2 px-3 align-middle [&:has([role=checkbox])]:pr-0',
         className
       )}
       {...props}

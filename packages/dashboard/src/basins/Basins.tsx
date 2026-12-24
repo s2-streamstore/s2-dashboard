@@ -126,66 +126,81 @@ function BasinsList(): JSX.Element {
     </div>
   );
 
+  const hasBasinActions =
+    selectedBasins.length > 0 || localBasins.length > 0 || hasActiveSearch;
+  const basinActions = hasBasinActions ? (
+    <div className="ml-auto flex flex-wrap items-center gap-2 max-[800px]:basis-full max-[800px]:justify-end">
+      {selectedBasins.length > 0 && (
+        <Button
+          onClick={(): void => {
+            setDeleteDialogOpen(true);
+          }}
+          size="sm"
+          variant="destructive"
+        >
+          <Trash2 className="mr-1 h-4 w-4" />
+          Delete {selectedBasins.length > 1 ? `(${selectedBasins.length})` : ''}
+        </Button>
+      )}
+      {/* Kept visible during an active search: a search matching nothing
+          still renders the table, not the empty-state CTA, so gating on the
+          row count alone would leave no way to create a basin. */}
+      {(localBasins.length > 0 || hasActiveSearch) && (
+        <Button
+          onClick={(): void => setCreateEditBasinFormOpen(true)}
+          size="sm"
+          variant={route.basinId ? 'outline' : 'default'}
+        >
+          <Plus />
+          Create Basin
+        </Button>
+      )}
+    </div>
+  ) : null;
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className={`w-full max-w-4xl flex-1 space-y-2 pt-0 xl:pt-4 ${route.basinId ? 'hidden xl:block' : ''}`}
+      className={`${route.basinId ? 'hidden xl:flex' : 'flex'} w-full min-w-0 flex-1 flex-col gap-3 px-4 pt-2`}
     >
-      <motion.div layout className="flex justify-between">
+      <motion.div
+        layout
+        className="flex min-w-0 items-center justify-between gap-2"
+      >
         <motion.h1
           layout="position"
-          className="mt-[2px] mb-2 text-2xl tracking-tight"
+          className="min-w-0 truncate text-2xl tracking-tight"
         >
           Basins
         </motion.h1>
-        <div className="flex items-center gap-3">
-          <DefaultLocationControl />
-          {selectedBasins.length > 0 && (
-            <Button
-              onClick={(): void => {
-                setDeleteDialogOpen(true);
-              }}
-              size="sm"
-              variant="destructive"
-            >
-              <Trash2 className="mr-1 h-4 w-4" />
-              Delete{' '}
-              {selectedBasins.length > 1 ? `(${selectedBasins.length})` : ''}
-            </Button>
-          )}
-          {/* Kept visible during an active search: a search matching nothing
-              still renders the table, not the empty-state CTA, so gating on the
-              row count alone would leave no way to create a basin. */}
-          {(localBasins.length > 0 || hasActiveSearch) && (
-            <Button
-              onClick={(): void => setCreateEditBasinFormOpen(true)}
-              size="sm"
-              variant={route.basinId ? 'outline' : 'default'}
-            >
-              <Plus />
-              Create Basin
-            </Button>
-          )}
-        </div>
+        <DefaultLocationControl />
       </motion.div>
       {PrivateConnectivity ? (
-        <Tabs defaultValue="basins">
-          <TabsList className="mb-2 w-full">
-            <TabsTrigger value="basins" className="w-full">
-              Basins
-            </TabsTrigger>
-            <TabsTrigger value="private-connectivity" className="w-full">
-              Private Connectivity
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="basins">{basinsList}</TabsContent>
-          <TabsContent value="private-connectivity">
+        <Tabs defaultValue="basins" className="contents">
+          <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-3">
+            <TabsList className="h-9 w-fit shrink-0">
+              <TabsTrigger value="basins">Basins</TabsTrigger>
+              <TabsTrigger value="private-connectivity">
+                Private Connectivity
+              </TabsTrigger>
+            </TabsList>
+            {basinActions}
+          </div>
+          <TabsContent value="basins" className="min-w-0">
+            {basinsList}
+          </TabsContent>
+          <TabsContent value="private-connectivity" className="min-w-0">
             <PrivateConnectivity />
           </TabsContent>
         </Tabs>
       ) : (
-        basinsList
+        <>
+          <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-3">
+            {basinActions}
+          </div>
+          {basinsList}
+        </>
       )}
       {createEditBasinFormOpen && (
         <CreateEditBasin
