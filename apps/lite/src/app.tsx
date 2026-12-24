@@ -1,8 +1,13 @@
-import { type ReactElement, useEffect } from 'react';
+import { Fragment, type ReactElement, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { Basins, Streams, Studio, Toaster } from '@s2-dev/dashboard';
 import { LiteDashboardHost } from './lite-host';
-import { navigate, parseRoute, useLocationHref } from './router';
+import {
+  navigate,
+  parseRoute,
+  type ParsedRoute,
+  useLocationHref,
+} from './router';
 import { ServerPage, StoreChip } from './server-info';
 import { useTheme } from './theme';
 
@@ -76,18 +81,87 @@ function S2Logo(): ReactElement {
   );
 }
 
-function Header(): ReactElement {
+function Crumb({
+  href,
+  children,
+}: {
+  href?: string;
+  children: string;
+}): ReactElement {
+  if (!href) {
+    return <span className="text-foreground truncate">{children}</span>;
+  }
   return (
-    <header className="flex h-14 items-center justify-between border-b px-4">
-      <a
-        href="/dashboard/basins"
-        className="flex items-center gap-2 text-sm font-semibold"
-      >
-        <S2Logo />
-        <span className="text-muted-foreground font-mono">s2-lite</span>
-      </a>
-      <div className="flex items-center gap-3">
-        <StoreChip />
+    <a
+      href={href}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        navigate(href);
+      }}
+      title={children}
+      className="hover:text-foreground truncate transition-colors"
+    >
+      {children}
+    </a>
+  );
+}
+
+function Breadcrumbs({ route }: { route: ParsedRoute }): ReactElement | null {
+  const crumbs: { label: string; href?: string }[] = [];
+  if (route.view === 'server') {
+    crumbs.push({ label: 'Server' });
+  } else if (route.view !== 'unknown') {
+    const basinHref = `/dashboard/basins/${encodeURIComponent(route.basinId ?? '')}`;
+    crumbs.push({
+      label: 'Basins',
+      href: route.basinId ? '/dashboard/basins' : undefined,
+    });
+    if (route.basinId) {
+      crumbs.push({
+        label: route.basinId,
+        href: route.view === 'studio' ? basinHref : undefined,
+      });
+    }
+    if (route.view === 'studio') crumbs.push({ label: 'Studio' });
+  }
+  if (crumbs.length === 0) return null;
+  return (
+    <nav
+      aria-label="Breadcrumb"
+      className="text-muted-foreground flex min-w-0 items-center gap-1 text-sm sm:gap-2"
+    >
+      {crumbs.map((crumb, i) => (
+        <Fragment key={crumb.label + i}>
+          <span aria-hidden className="text-muted-foreground/50">
+            /
+          </span>
+          <Crumb href={crumb.href}>{crumb.label}</Crumb>
+        </Fragment>
+      ))}
+    </nav>
+  );
+}
+
+function Header({ route }: { route: ParsedRoute }): ReactElement {
+  return (
+    <header className="flex h-14 items-center justify-between gap-4 border-b px-4">
+      <div className="flex min-w-0 items-center gap-2">
+        <a
+          href="/dashboard/basins"
+          className="flex shrink-0 items-center gap-2 text-sm font-semibold"
+        >
+          <S2Logo />
+          <span className="text-muted-foreground hidden font-mono sm:inline">
+            s2-lite
+          </span>
+        </a>
+        <Breadcrumbs route={route} />
+      </div>
+      <div className="flex shrink-0 items-center gap-3">
+        <div className="hidden sm:block">
+          <StoreChip />
+        </div>
         <a
           href="/dashboard/server"
           className="text-muted-foreground text-sm hover:underline"
@@ -123,15 +197,13 @@ function View({
       return (
         <div
           className={
-            withStreams
-              ? 'mx-auto flex max-w-[1240px] gap-6'
-              : 'mx-auto max-w-3xl'
+            withStreams ? 'mx-auto flex max-w-[1240px]' : 'mx-auto max-w-3xl'
           }
         >
           <div
             role={withStreams ? 'complementary' : undefined}
             className={
-              withStreams ? 'hidden w-80 shrink-0 xl:block' : undefined
+              withStreams ? 'hidden min-w-0 flex-1 xl:flex' : undefined
             }
           >
             <Basins />
@@ -170,7 +242,7 @@ export default function App(): ReactElement {
   return (
     <QueryClientProvider client={queryClient}>
       <LiteDashboardHost route={route}>
-        <Header />
+        <Header route={route} />
         <main className="mx-auto w-full max-w-screen-2xl p-4">
           <View view={route.view} />
         </main>

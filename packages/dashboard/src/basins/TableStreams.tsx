@@ -40,7 +40,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '../ui/tooltip';
-import { formatUTCDateTime } from '../lib/date-time';
+import CreatedAt from '../components/CreatedAt';
+import { FADE_IN } from '../lib/motion';
 
 interface TableStreamsProps {
   data: StreamInfo[];
@@ -115,11 +116,15 @@ const TableStreams = ({ data, onSelectedStreamsChange }: TableStreamsProps) => {
               </TableHead>
               <TableHead>Name</TableHead>
               <TableHead className="w-24">State</TableHead>
-              <TableHead className="w-56">Created At (UTC)</TableHead>
+              <TableHead className="w-36">Created At</TableHead>
               <TableHead className="w-14 pr-4 pl-0"></TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={FADE_IN}
+          >
             {data.map((stream) => (
               <TableRow key={stream.name} className="h-[57px]">
                 <TableCell className="w-8 pt-3 pl-4">
@@ -186,7 +191,7 @@ const TableStreams = ({ data, onSelectedStreamsChange }: TableStreamsProps) => {
                   </span>
                 </TableCell>
                 <TableCell className="text-nowrap">
-                  {formatUTCDateTime(stream.createdAt)}
+                  <CreatedAt value={stream.createdAt} />
                 </TableCell>
                 <TableCell className="w-14 pr-4 pl-0">
                   {!stream.deletedAt && (

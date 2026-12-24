@@ -165,16 +165,13 @@ function BasinsList(): JSX.Element {
       className={`${route.basinId ? 'hidden xl:flex' : 'flex'} w-full min-w-0 flex-1 flex-col gap-3 px-4 pt-2`}
     >
       <motion.div
-        layout
-        className="flex min-w-0 items-center justify-between gap-2"
+        className={`flex min-h-9 min-w-0 items-center justify-between gap-2 ${PrivateConnectivity ? '' : 'flex-wrap'}`}
       >
-        <motion.h1
-          layout="position"
-          className="min-w-0 truncate text-2xl tracking-tight"
-        >
+        <motion.h1 className="min-w-0 truncate text-2xl tracking-tight">
           Basins
         </motion.h1>
         <DefaultLocationControl />
+        {!PrivateConnectivity && basinActions}
       </motion.div>
       {PrivateConnectivity ? (
         <Tabs defaultValue="basins" className="contents">
@@ -195,12 +192,7 @@ function BasinsList(): JSX.Element {
           </TabsContent>
         </Tabs>
       ) : (
-        <>
-          <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-3">
-            {basinActions}
-          </div>
-          {basinsList}
-        </>
+        basinsList
       )}
       {createEditBasinFormOpen && (
         <CreateEditBasin

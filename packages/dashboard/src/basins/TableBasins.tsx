@@ -32,7 +32,7 @@ import { Checkbox } from '../ui/checkbox';
 import { useTableSelection } from '../hooks/use-table-selection';
 import { useDashboardHost } from './dashboard-host';
 import { isDashboardSection } from '../lib/dashboard-routes';
-import { formatUTCDateTime } from '../lib/date-time';
+import CreatedAt from '../components/CreatedAt';
 import { locationColorClass } from '../lib/location-color';
 
 interface TableBasinsProps {
@@ -115,8 +115,8 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
             </TableHead>
             <TableHead>State</TableHead>
             {capabilities.locations && <TableHead>Location</TableHead>}
-            <TableHead className="hidden w-56 min-[1440px]:table-cell">
-              Created At (UTC)
+            <TableHead className="hidden w-36 @min-[30rem]:table-cell">
+              Created At
             </TableHead>
             <TableHead className="w-14 pr-4 pl-0"></TableHead>
           </TableRow>
@@ -159,7 +159,6 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
                   )}
                 >
                   <motion.span
-                    layout
                     className={clsx(
                       'inline-block',
                       route.basinId === basin.name && 'font-semibold'
@@ -213,8 +212,8 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
                     )}
                   </TableCell>
                 )}
-                <TableCell className="hidden text-nowrap min-[1440px]:table-cell">
-                  {formatUTCDateTime(basin.createdAt)}
+                <TableCell className="hidden text-nowrap @min-[30rem]:table-cell">
+                  <CreatedAt value={basin.createdAt} />
                 </TableCell>
                 <TableCell className="w-14 pr-4 pl-0">
                   {!isDeleting && (

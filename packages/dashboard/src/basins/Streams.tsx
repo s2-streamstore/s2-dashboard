@@ -1,9 +1,10 @@
 'use client';
+import { motion } from 'motion/react';
 import { Button } from '../ui/button';
 import { fetchStreamsData, getBasinConfig } from './api';
 import { ArrowLeft, Plus, SquareTerminal, Trash2, X } from 'lucide-react';
 import { useInfiniteQuery, useQuery } from 'react-query';
-import Loading from '../components/Loading';
+import { FADE_IN } from '../lib/motion';
 import EmptyList from '../components/EmptyList';
 import { toast } from '../ui/use-toast';
 import TableStreams from './TableStreams';
@@ -25,7 +26,17 @@ const STREAMS_PER_PAGE = 25;
 
 export default function Streams(): JSX.Element {
   const { scopeKey, route } = useDashboardHost();
-  return <StreamsList key={JSON.stringify([scopeKey, route.basinId])} />;
+  // The pane stays mounted across basin switches; only the list remounts.
+  return (
+    <motion.aside
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      className="bg-background flex w-full min-w-0 flex-1 flex-col gap-3 px-4 pt-2 pb-0 [&:not(:only-child)]:sticky [&:not(:only-child)]:top-14 [&:not(:only-child)]:h-[calc(100vh-56px)] [&:not(:only-child)]:max-h-[calc(100vh-56px)] [&:not(:only-child)]:overflow-y-auto [&:not(:only-child)]:border-l"
+    >
+      <StreamsList key={JSON.stringify([scopeKey, route.basinId])} />
+    </motion.aside>
+  );
 }
 
 function StreamsList(): JSX.Element {
@@ -67,7 +78,11 @@ function StreamsList(): JSX.Element {
     );
   const localStreams = data?.pages.flatMap((page) => page.streams) ?? [];
 
-  const { data: defaultStreamConfig, error: basinConfigError } = useQuery(
+  const {
+    data: defaultStreamConfig,
+    isLoading: loadingConfig,
+    error: basinConfigError,
+  } = useQuery(
     ['basin-config', scopeKey, route.basinId],
     async (): Promise<StreamConfig | null | undefined> => {
       const s2 = await getClient();
@@ -106,13 +121,39 @@ function StreamsList(): JSX.Element {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const hasStreamActions =
-    selectedStreams.length > 0 ||
-    localStreams.length > 0 ||
-    debouncedSearchTerm.length > 0;
+  // Also shown while loading, so switching basins doesn't flash the button.
+  const showCreateStream =
+    localStreams.length > 0 || debouncedSearchTerm.length > 0 || isLoading;
+  const hasStreamActions = selectedStreams.length > 0 || showCreateStream;
+
+  const streamActions = hasStreamActions ? (
+    <div className="ml-auto flex flex-wrap items-center gap-2 max-[800px]:basis-full max-[800px]:justify-end">
+      {selectedStreams.length > 0 && (
+        <Button
+          onClick={() => setDeleteDialogOpen(true)}
+          size="sm"
+          variant="destructive"
+        >
+          <Trash2 className="mr-1 h-4 w-4" />
+          Delete{' '}
+          {selectedStreams.length > 1 ? `(${selectedStreams.length})` : ''}
+        </Button>
+      )}
+      {/* Kept visible during an active search: a search matching
+          nothing still renders the table, not the empty-state CTA,
+          so gating on the row count alone would leave no way to
+          create a stream. */}
+      {showCreateStream && (
+        <Button onClick={() => setCreateEditStreamFormOpen(true)} size="sm">
+          <Plus />
+          Create Stream
+        </Button>
+      )}
+    </div>
+  ) : null;
 
   return (
-    <aside className="bg-background flex w-full min-w-0 flex-1 flex-col gap-3 px-4 pt-2 pb-0 [&:not(:only-child)]:sticky [&:not(:only-child)]:top-14 [&:not(:only-child)]:h-[calc(100vh-56px)] [&:not(:only-child)]:max-h-[calc(100vh-56px)] [&:not(:only-child)]:overflow-y-auto [&:not(:only-child)]:border-l">
+    <>
       {basinNotFound ? (
         <EmptyList
           title={`Basin "${route.basinId}" was not found`}
@@ -123,13 +164,11 @@ function StreamsList(): JSX.Element {
             onClick: () => navigate('/dashboard/basins'),
           }}
         />
-      ) : isLoading &&
-        localStreams.length === 0 &&
-        debouncedSearchTerm.length === 0 ? (
-        <Loading />
       ) : (
         <>
-          <div className="flex min-w-0 items-center gap-2">
+          <div
+            className={`flex min-h-9 min-w-0 items-center gap-2 ${BasinMetrics ? '' : 'flex-wrap'}`}
+          >
             {!isMobile && (
               <Button
                 size="sm"
@@ -142,9 +181,14 @@ function StreamsList(): JSX.Element {
                 <X />
               </Button>
             )}
-            <h1 className="min-w-0 flex-1 truncate text-2xl tracking-tight">
+            <motion.h1
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={FADE_IN}
+              className="min-w-0 flex-1 truncate text-2xl tracking-tight"
+            >
               {route.basinId}
-            </h1>
+            </motion.h1>
             <Button size="sm" variant="outline" asChild className="shrink-0">
               <Link
                 href={`/dashboard/basins/${encodeURIComponent(route.basinId ?? '')}/studio`}
@@ -153,6 +197,7 @@ function StreamsList(): JSX.Element {
                 Studio
               </Link>
             </Button>
+            {!BasinMetrics && streamActions}
           </div>
           <Tabs
             defaultValue={
@@ -160,45 +205,15 @@ function StreamsList(): JSX.Element {
             }
             className="contents"
           >
-            <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-3">
-              <TabsList className="h-9 w-fit shrink-0">
-                <TabsTrigger value="streams">Streams</TabsTrigger>
-                {BasinMetrics && (
+            {BasinMetrics && (
+              <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-3">
+                <TabsList className="h-9 w-fit shrink-0">
+                  <TabsTrigger value="streams">Streams</TabsTrigger>
                   <TabsTrigger value="metrics">Metrics</TabsTrigger>
-                )}
-              </TabsList>
-              {hasStreamActions && (
-                <div className="ml-auto flex flex-wrap items-center gap-2 max-[800px]:basis-full max-[800px]:justify-end">
-                  {selectedStreams.length > 0 && (
-                    <Button
-                      onClick={() => setDeleteDialogOpen(true)}
-                      size="sm"
-                      variant="destructive"
-                    >
-                      <Trash2 className="mr-1 h-4 w-4" />
-                      Delete{' '}
-                      {selectedStreams.length > 1
-                        ? `(${selectedStreams.length})`
-                        : ''}
-                    </Button>
-                  )}
-                  {/* Kept visible during an active search: a search matching
-                      nothing still renders the table, not the empty-state CTA,
-                      so gating on the row count alone would leave no way to
-                      create a stream. */}
-                  {(localStreams.length > 0 ||
-                    debouncedSearchTerm.length > 0) && (
-                    <Button
-                      onClick={() => setCreateEditStreamFormOpen(true)}
-                      size="sm"
-                    >
-                      <Plus />
-                      Create Stream
-                    </Button>
-                  )}
-                </div>
-              )}
-            </div>
+                </TabsList>
+                {streamActions}
+              </div>
+            )}
             <TabsContent value="streams" className="min-w-0 space-y-2">
               {(localStreams.length !== 0 ||
                 debouncedSearchTerm.length > 0 ||
@@ -248,7 +263,7 @@ function StreamsList(): JSX.Element {
               </TabsContent>
             )}
           </Tabs>
-          {createEditStreamFormOpen && basinId && (
+          {createEditStreamFormOpen && !loadingConfig && basinId && (
             <CreateEditStreamDialog
               data={null}
               defaultConfig={defaultStreamConfig}
@@ -269,6 +284,6 @@ function StreamsList(): JSX.Element {
           )}
         </>
       )}
-    </aside>
+    </>
   );
 }

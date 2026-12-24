@@ -15,9 +15,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, ...props }, ref) => {
     if (type === 'search') {
       return (
-        <motion.div layout className="position relative">
+        <motion.div className="relative">
           <motion.input
-            layout
             type="search"
             className={cn(styles, className, 'pl-9')}
             ref={ref}

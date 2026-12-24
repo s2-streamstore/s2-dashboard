@@ -156,6 +156,10 @@ function formatPosition(position?: StreamPosition): string {
   if (!position) {
     return 'n/a';
   }
+  // An empty stream reports its tail as seq 0 at epoch 0.
+  if (new Date(position.timestamp).getTime() === 0) {
+    return `#${position.seqNum}`;
+  }
   return `#${position.seqNum} @ ${formatUTCDateTime(position.timestamp)}`;
 }
 
@@ -1365,9 +1369,11 @@ function StudioSession(): JSX.Element | null {
             </>
           )}
           <div className="ml-auto flex items-center gap-3">
-            <span className="text-muted-foreground/70 text-[12px] whitespace-nowrap tabular-nums">
-              {formatPosition(tailInfo)}
-            </span>
+            {tailInfo && tailInfo.seqNum > 0 && (
+              <span className="text-muted-foreground/70 text-[12px] whitespace-nowrap tabular-nums">
+                {formatPosition(tailInfo)}
+              </span>
+            )}
             <Button
               variant="ghost"
               size="icon"
