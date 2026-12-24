@@ -25,8 +25,8 @@ let streams: Record<string, StreamFixture[]> = {};
 /** Fresh fixtures per story, so creates and deletes don't leak between them. */
 export function resetScenario(next: Scenario): void {
   scenario = next;
-  basins = structuredClone(BASINS);
-  streams = structuredClone(STREAMS);
+  basins = next.state === 'empty' ? [] : structuredClone(BASINS);
+  streams = next.state === 'empty' ? {} : structuredClone(STREAMS);
 }
 
 async function gate(): Promise<Response | null> {
@@ -74,9 +74,6 @@ export const handlers = [
   http.get('/v1/basins', async ({ request }) => {
     const blocked = await gate();
     if (blocked) return blocked;
-    if (scenario.state === 'empty') {
-      return HttpResponse.json({ basins: [], has_more: false });
-    }
     const page = paginate(basins, new URL(request.url), (b) => b.name);
     return HttpResponse.json({ basins: page.items, has_more: page.hasMore });
   }),
