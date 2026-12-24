@@ -69,11 +69,11 @@ for (const kind of ['basins', 'streams'] as const) {
       };
     };
 
-    it('shows the Created At column for every row', async () => {
+    it('shows the Created column for every row', async () => {
       setup();
       await screen.findByRole('link', { name: name(0) });
       expect(
-        screen.getByRole('columnheader', { name: 'Created At' })
+        screen.getByRole('columnheader', { name: 'Created' })
       ).toBeTruthy();
       const row = screen.getByRole('link', { name: name(0) }).closest('tr');
       expect(row).not.toBeNull();

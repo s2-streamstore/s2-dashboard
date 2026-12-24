@@ -116,7 +116,7 @@ const TableStreams = ({ data, onSelectedStreamsChange }: TableStreamsProps) => {
               </TableHead>
               <TableHead>Name</TableHead>
               <TableHead className="w-24">State</TableHead>
-              <TableHead className="w-36">Created At</TableHead>
+              <TableHead className="w-36">Created</TableHead>
               <TableHead className="w-14 pr-4 pl-0"></TableHead>
             </TableRow>
           </TableHeader>
