@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import {
   handlers,
   resetScenario,
-  scenarioTokenProvider,
+  getScenarioToken,
 } from '../apps/storybook/src/mocks/handlers';
 
 async function request(path: string, init?: RequestInit) {
@@ -21,14 +21,14 @@ it('does not dispatch delayed writes or their toasts after changing stories', as
   vi.useFakeTimers();
   try {
     resetScenario({ state: 'ready', delayMs: 800 });
-    const getToken = scenarioTokenProvider();
+    const getToken = getScenarioToken;
     const submit = vi.fn();
     void getToken().then(submit);
     await vi.advanceTimersByTimeAsync(100);
     resetScenario({ state: 'ready', delayMs: 0 });
     await vi.advanceTimersByTimeAsync(800);
     expect(submit).not.toHaveBeenCalled();
-    await expect(scenarioTokenProvider()()).resolves.toBe('storybook');
+    await expect(getToken()).resolves.toBe('storybook');
   } finally {
     vi.useRealTimers();
   }

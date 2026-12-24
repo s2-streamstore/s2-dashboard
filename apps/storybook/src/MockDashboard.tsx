@@ -17,7 +17,7 @@ import {
   useToast,
 } from '@s2-dev/dashboard';
 import { parseRoute, type ParsedRoute } from '../../lite/src/router';
-import { scenarioTokenProvider } from './mocks/handlers';
+import { getScenarioToken } from './mocks/handlers';
 
 export interface MockDashboardProps {
   /* Starting route, e.g. `/dashboard/basins/demo-basin-one`. */
@@ -76,7 +76,7 @@ export function MockDashboard({
       }
     );
     return {
-      getToken: scenarioTokenProvider(),
+      getToken: getScenarioToken,
       endpoints: { account: location.origin, basin: location.origin },
       scopeKey: 'storybook',
       capabilities: { locations: false, storageClasses: false },

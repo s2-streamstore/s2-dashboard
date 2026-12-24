@@ -39,15 +39,13 @@ export function resetScenario(next: Scenario, basinId?: string): void {
 
 // Delay before the SDK starts its timeout. An obsolete action must not
 // resume: even a rejected request can show a toast in the next story.
-export function scenarioTokenProvider() {
+export async function getScenarioToken(): Promise<string> {
   const scenario = current;
-  return async (): Promise<string> => {
-    if (scenario.delayMs) await delay(scenario.delayMs);
-    if (scenario !== current || scenario.state === 'loading') {
-      return new Promise<string>(() => {});
-    }
-    return 'storybook';
-  };
+  if (scenario.delayMs) await delay(scenario.delayMs);
+  if (scenario !== current || scenario.state === 'loading') {
+    return new Promise<string>(() => {});
+  }
+  return 'storybook';
 }
 
 function gate(): Fixtures | Response {
