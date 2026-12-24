@@ -123,15 +123,13 @@ function View({
       return (
         <div
           className={
-            withStreams
-              ? 'mx-auto flex max-w-[1240px] gap-6'
-              : 'mx-auto max-w-3xl'
+            withStreams ? 'mx-auto flex max-w-[1240px]' : 'mx-auto max-w-3xl'
           }
         >
           <div
             role={withStreams ? 'complementary' : undefined}
             className={
-              withStreams ? 'hidden w-80 shrink-0 xl:block' : undefined
+              withStreams ? 'hidden min-w-0 flex-1 xl:flex' : undefined
             }
           >
             <Basins />

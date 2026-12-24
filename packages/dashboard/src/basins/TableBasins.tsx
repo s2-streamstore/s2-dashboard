@@ -115,7 +115,7 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
             </TableHead>
             <TableHead>State</TableHead>
             {capabilities.locations && <TableHead>Location</TableHead>}
-            <TableHead className="hidden w-56 min-[1440px]:table-cell">
+            <TableHead className="hidden w-56 @min-[38rem]:table-cell">
               Created At (UTC)
             </TableHead>
             <TableHead className="w-14 pr-4 pl-0"></TableHead>
@@ -213,7 +213,7 @@ const TableBasins = ({ data, onSelectedBasinsChange }: TableBasinsProps) => {
                     )}
                   </TableCell>
                 )}
-                <TableCell className="hidden text-nowrap min-[1440px]:table-cell">
+                <TableCell className="hidden text-nowrap @min-[38rem]:table-cell">
                   {formatUTCDateTime(basin.createdAt)}
                 </TableCell>
                 <TableCell className="w-14 pr-4 pl-0">

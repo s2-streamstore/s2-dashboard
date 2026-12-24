@@ -7,7 +7,7 @@ const Table = React.forwardRef<HTMLTableElement, HTMLMotionProps<'table'>>(
   ({ className, ...props }, ref) => (
     <motion.div
       layout
-      className="relative -mx-4 w-[calc(100%+2rem)] overflow-auto"
+      className="@container relative -mx-4 w-[calc(100%+2rem)] overflow-auto"
     >
       <motion.table
         layout
