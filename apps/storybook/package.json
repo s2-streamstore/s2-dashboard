@@ -1,0 +1,33 @@
+{
+  "name": "@s2-dev/dashboard-storybook",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Storybook for @s2-dev/dashboard views with mock data",
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@storybook/react-vite": "10.6.11",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.6.6",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "mockdate": "3.0.5",
+    "msw": "2.15.0",
+    "msw-storybook-addon": "3.0.4",
+    "storybook": "10.6.11",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "@s2-dev/dashboard": "workspace:*",
+    "@s2-dev/streamstore": "^0.36.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-query": "^3.39.3"
+  }
+}
