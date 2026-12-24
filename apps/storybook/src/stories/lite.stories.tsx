@@ -43,7 +43,7 @@ export const Split1920: Story = {
   globals: viewport('w1920'),
 };
 export const SplitEmptyBasin: Story = {
-  args: { path: '/dashboard/basins/scratch' },
+  args: { path: '/dashboard/basins/scratch-pad' },
 };
 export const SplitManyStreams: Story = {
   args: { path: '/dashboard/basins/iot-telemetry-eu-central' },

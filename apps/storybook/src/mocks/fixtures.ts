@@ -52,7 +52,7 @@ export const BASINS: BasinFixture[] = [
   basin('iot-telemetry-eu-central', 40 * DAY),
   basin('new-basin', 0, 'creating'),
   basin('old-experiments', 90 * DAY, 'deleting'),
-  basin('scratch', 2 * DAY),
+  basin('scratch-pad', 2 * DAY),
 ];
 
 export const STREAMS: Record<string, StreamFixture[]> = {
@@ -79,7 +79,7 @@ export const STREAMS: Record<string, StreamFixture[]> = {
   'iot-telemetry-eu-central': Array.from({ length: 30 }, (_, i) =>
     stream(`devices/sensor-${String(i + 1).padStart(3, '0')}`, 40 * DAY - i)
   ),
-  scratch: [],
+  'scratch-pad': [],
 };
 
 export const BASIN_CONFIG = {
