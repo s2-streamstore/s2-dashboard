@@ -14,11 +14,17 @@ export default function CreatedAt({
   return (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <time
-            dateTime={new Date(value).toISOString()}
-            className="underline decoration-dotted underline-offset-4"
-          >
+        <TooltipTrigger
+          type="button"
+          className="cursor-help underline decoration-dotted underline-offset-4"
+          // Keep focus-driven timestamps open on tap as well as keyboard focus.
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={(event) => {
+            event.preventDefault();
+            event.currentTarget.focus();
+          }}
+        >
+          <time dateTime={new Date(value).toISOString()}>
             {formatTimeAgo(value)}
           </time>
         </TooltipTrigger>
