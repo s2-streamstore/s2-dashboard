@@ -12,8 +12,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.13.0(jiti@2.7.0))
       '@s2-dev/streamstore':
-        specifier: ^0.36.0
-        version: 0.36.0
+        specifier: ^0.36.5
+        version: 0.36.5
       '@testing-library/react':
         specifier: ^16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -72,8 +72,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/dashboard
       '@s2-dev/streamstore':
-        specifier: ^0.36.0
-        version: 0.36.0
+        specifier: ^0.36.5
+        version: 0.36.5
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -173,8 +173,8 @@ importers:
         version: 1.4.0
     devDependencies:
       '@s2-dev/streamstore':
-        specifier: ^0.36.0
-        version: 0.36.0
+        specifier: ^0.36.5
+        version: 0.36.5
       '@types/react':
         specifier: ^18.3.28
         version: 18.3.31
@@ -1157,8 +1157,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@s2-dev/streamstore@0.36.0':
-    resolution: {integrity: sha512-0ghFw5OVnPhdI7DH1LXZsJHD9AvsKMch0sTRQtv3QdI8xeWLoEVl3tWu8IVCAOZH2PjovyYNpWQfmctmodPTPw==}
+  '@s2-dev/streamstore@0.36.5':
+    resolution: {integrity: sha512-ofVmJhdhEhzy09eN48lKF+KXTHXru5reuGwxsB67my+eX+aBEq5x/xOpa2M+YhIigLfnmdTsP+NP8PjnHQZ2nQ==}
     engines: {bun: '>=1.4.0', node: '>=20'}
 
   '@tailwindcss/node@4.3.3':
@@ -3297,7 +3297,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.66.0':
     optional: true
 
-  '@s2-dev/streamstore@0.36.0':
+  '@s2-dev/streamstore@0.36.5':
     dependencies:
       '@protobuf-ts/runtime': 2.11.1
       debug: 4.4.3
