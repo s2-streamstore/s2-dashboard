@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@s2-dev/dashboard": "workspace:*",
-    "@s2-dev/streamstore": "^0.36.0",
+    "@s2-dev/streamstore": "^0.36.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-query": "^3.39.3"
