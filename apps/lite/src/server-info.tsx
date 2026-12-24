@@ -1,6 +1,9 @@
 import { type ReactElement } from 'react';
 import { useQuery } from 'react-query';
 
+declare const __DASHBOARD_VERSION__: string;
+declare const __SDK_VERSION__: string;
+
 export type StoreInfo =
   | { kind: 'memory' }
   | { kind: 'local'; root: string }
@@ -81,6 +84,31 @@ export function StoreChip(): ReactElement | null {
   );
 }
 
+function ExternalLink({
+  href,
+  muted = false,
+  children,
+}: {
+  href: string;
+  muted?: boolean;
+  children: React.ReactNode;
+}): ReactElement {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={
+        muted
+          ? 'decoration-muted-foreground/50 hover:text-foreground hover:decoration-foreground underline underline-offset-4'
+          : 'decoration-muted-foreground hover:decoration-foreground underline underline-offset-4'
+      }
+    >
+      {children}
+    </a>
+  );
+}
+
 function Row({
   label,
   children,
@@ -132,16 +160,33 @@ export function ServerPage(): ReactElement {
         </div>
       )}
       <dl className="rounded-md border px-3">
-        <Row label="Version">
-          <a
-            href={`https://github.com/s2-streamstore/s2/tree/s2-lite-v${data.version}`}
-            target="_blank"
-            rel="noreferrer"
-            className="decoration-muted-foreground hover:decoration-foreground underline underline-offset-4"
-          >
-            {data.version}
-          </a>
-        </Row>
+        <div className="flex items-baseline justify-between gap-6 border-b py-2 text-sm">
+          <dt className="text-muted-foreground shrink-0">Version</dt>
+          <dd className="min-w-0 text-right font-mono">
+            <div>
+              <ExternalLink
+                href={`https://github.com/s2-streamstore/s2/tree/s2-lite-v${data.version}`}
+              >
+                {`s2-lite ${data.version}`}
+              </ExternalLink>
+            </div>
+            <div className="text-muted-foreground mt-1 flex flex-wrap items-baseline justify-end gap-x-1.5 text-xs">
+              <ExternalLink
+                muted
+                href={`https://github.com/s2-streamstore/s2-dashboard/tree/v${__DASHBOARD_VERSION__}`}
+              >
+                {`s2-dashboard ${__DASHBOARD_VERSION__}`}
+              </ExternalLink>
+              <span aria-hidden="true">·</span>
+              <ExternalLink
+                muted
+                href={`https://github.com/s2-streamstore/s2-sdk-typescript/tree/@s2-dev/streamstore@${__SDK_VERSION__}`}
+              >
+                {`@s2-dev/streamstore ${__SDK_VERSION__}`}
+              </ExternalLink>
+            </div>
+          </dd>
+        </div>
         <Row label="Started">
           {data.started_at.replace('T', ' ').slice(0, 19)} UTC
         </Row>
@@ -165,15 +210,7 @@ export function ServerPage(): ReactElement {
       </dl>
       <p className="text-muted-foreground text-sm">
         s2-lite is the single-node version of S2. The hosted service is at{' '}
-        <a
-          href="https://s2.dev"
-          target="_blank"
-          rel="noreferrer"
-          className="decoration-muted-foreground hover:decoration-foreground underline underline-offset-4"
-        >
-          s2.dev
-        </a>
-        .
+        <ExternalLink href="https://s2.dev">s2.dev</ExternalLink>.
       </p>
     </div>
   );
