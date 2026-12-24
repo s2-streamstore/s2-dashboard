@@ -99,7 +99,8 @@ function Crumb({
         e.preventDefault();
         navigate(href);
       }}
-      className="hover:text-foreground shrink-0 transition-colors"
+      title={children}
+      className="hover:text-foreground truncate transition-colors"
     >
       {children}
     </a>
@@ -128,7 +129,7 @@ function Breadcrumbs({ route }: { route: ParsedRoute }): ReactElement | null {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="text-muted-foreground flex min-w-0 items-center gap-2 text-sm"
+      className="text-muted-foreground flex min-w-0 items-center gap-1 text-sm sm:gap-2"
     >
       {crumbs.map((crumb, i) => (
         <Fragment key={crumb.label + i}>
