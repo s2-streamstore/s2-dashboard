@@ -4,7 +4,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '../ui/tooltip';
-import { formatRelativeTime, formatUTCDateTime } from '../lib/date-time';
+import { formatTimeAgo, formatUTCDateTime } from '../lib/date-time';
 
 export default function CreatedAt({
   value,
@@ -15,8 +15,11 @@ export default function CreatedAt({
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <time dateTime={new Date(value).toISOString()}>
-            {formatRelativeTime(value)}
+          <time
+            dateTime={new Date(value).toISOString()}
+            className="underline decoration-dotted underline-offset-4"
+          >
+            {formatTimeAgo(value)}
           </time>
         </TooltipTrigger>
         <TooltipContent className="text-xs">

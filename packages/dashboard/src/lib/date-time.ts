@@ -42,25 +42,19 @@ export function parseUTCTimestamp(value: string): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ['year', 365 * 86400],
-  ['month', 30 * 86400],
-  ['week', 7 * 86400],
-  ['day', 86400],
-  ['hour', 3600],
-  ['minute', 60],
-];
+const plural = (n: number, unit: string): string =>
+  `${n} ${unit}${n === 1 ? '' : 's'} ago`;
 
-export function formatRelativeTime(
+export function formatTimeAgo(
   input: Date | string | number,
-  now: number = Date.now()
+  now: Date = new Date()
 ): string {
-  const seconds = (new Date(input).getTime() - now) / 1000;
-  const format = new Intl.RelativeTimeFormat('en', { numeric: 'always' });
-  for (const [unit, size] of RELATIVE_UNITS) {
-    if (Math.abs(seconds) >= size) {
-      return format.format(Math.trunc(seconds / size), unit);
-    }
-  }
-  return 'just now';
+  const minutes = Math.floor(
+    (now.getTime() - new Date(input).getTime()) / 60_000
+  );
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return plural(minutes, 'minute');
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return plural(hours, 'hour');
+  return plural(Math.floor(hours / 24), 'day');
 }

@@ -79,11 +79,11 @@ for (const kind of ['basins', 'streams'] as const) {
       expect(row).not.toBeNull();
       expect(
         within(row as HTMLTableRowElement)
-          .getByText(/years ago$/)
+          .getByText(/days ago$/)
           .getAttribute('datetime')
       ).toBe('1970-01-01T00:00:00.000Z');
       expect(
-        within(row as HTMLTableRowElement).getByText(/years ago$/)
+        within(row as HTMLTableRowElement).getByText(/days ago$/)
       ).toBeTruthy();
     });
 
