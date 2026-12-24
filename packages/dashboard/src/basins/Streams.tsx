@@ -117,18 +117,13 @@ function StreamsList(): JSX.Element {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const hasStreamActions =
-    selectedStreams.length > 0 ||
-    localStreams.length > 0 ||
-    debouncedSearchTerm.length > 0;
+  // Also shown while loading, so switching basins doesn't flash the button.
+  const showCreateStream =
+    localStreams.length > 0 || debouncedSearchTerm.length > 0 || isLoading;
+  const hasStreamActions = selectedStreams.length > 0 || showCreateStream;
 
   const streamActions = hasStreamActions ? (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={FADE_IN}
-      className="ml-auto flex flex-wrap items-center gap-2 max-[800px]:basis-full max-[800px]:justify-end"
-    >
+    <div className="ml-auto flex flex-wrap items-center gap-2 max-[800px]:basis-full max-[800px]:justify-end">
       {selectedStreams.length > 0 && (
         <Button
           onClick={() => setDeleteDialogOpen(true)}
@@ -144,13 +139,13 @@ function StreamsList(): JSX.Element {
           nothing still renders the table, not the empty-state CTA,
           so gating on the row count alone would leave no way to
           create a stream. */}
-      {(localStreams.length > 0 || debouncedSearchTerm.length > 0) && (
+      {showCreateStream && (
         <Button onClick={() => setCreateEditStreamFormOpen(true)} size="sm">
           <Plus />
           Create Stream
         </Button>
       )}
-    </motion.div>
+    </div>
   ) : null;
 
   return (
