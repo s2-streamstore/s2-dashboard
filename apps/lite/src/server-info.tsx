@@ -86,9 +86,11 @@ export function StoreChip(): ReactElement | null {
 
 function ExternalLink({
   href,
+  muted = false,
   children,
 }: {
   href: string;
+  muted?: boolean;
   children: React.ReactNode;
 }): ReactElement {
   return (
@@ -96,7 +98,11 @@ function ExternalLink({
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="decoration-muted-foreground hover:decoration-foreground underline underline-offset-4"
+      className={
+        muted
+          ? 'decoration-muted-foreground/50 hover:text-foreground hover:decoration-foreground underline underline-offset-4'
+          : 'decoration-muted-foreground hover:decoration-foreground underline underline-offset-4'
+      }
     >
       {children}
     </a>
@@ -154,27 +160,33 @@ export function ServerPage(): ReactElement {
         </div>
       )}
       <dl className="rounded-md border px-3">
-        <Row label="Version">
-          <ExternalLink
-            href={`https://github.com/s2-streamstore/s2/tree/s2-lite-v${data.version}`}
-          >
-            {data.version}
-          </ExternalLink>
-        </Row>
-        <Row label="Dashboard">
-          <ExternalLink
-            href={`https://github.com/s2-streamstore/s2-dashboard/tree/v${__DASHBOARD_VERSION__}`}
-          >
-            {__DASHBOARD_VERSION__}
-          </ExternalLink>
-        </Row>
-        <Row label="TypeScript SDK">
-          <ExternalLink
-            href={`https://github.com/s2-streamstore/s2-sdk-typescript/tree/@s2-dev/streamstore@${__SDK_VERSION__}`}
-          >
-            {__SDK_VERSION__}
-          </ExternalLink>
-        </Row>
+        <div className="flex items-baseline justify-between gap-6 border-b py-2 text-sm">
+          <dt className="text-muted-foreground shrink-0">Version</dt>
+          <dd className="min-w-0 text-right font-mono">
+            <div>
+              <ExternalLink
+                href={`https://github.com/s2-streamstore/s2/tree/s2-lite-v${data.version}`}
+              >
+                {`s2-lite ${data.version}`}
+              </ExternalLink>
+            </div>
+            <div className="text-muted-foreground mt-1 flex flex-wrap items-baseline justify-end gap-x-1.5 text-xs">
+              <ExternalLink
+                muted
+                href={`https://github.com/s2-streamstore/s2-dashboard/tree/v${__DASHBOARD_VERSION__}`}
+              >
+                {`s2-dashboard ${__DASHBOARD_VERSION__}`}
+              </ExternalLink>
+              <span aria-hidden="true">·</span>
+              <ExternalLink
+                muted
+                href={`https://github.com/s2-streamstore/s2-sdk-typescript/tree/@s2-dev/streamstore@${__SDK_VERSION__}`}
+              >
+                {`@s2-dev/streamstore ${__SDK_VERSION__}`}
+              </ExternalLink>
+            </div>
+          </dd>
+        </div>
         <Row label="Started">
           {data.started_at.replace('T', ' ').slice(0, 19)} UTC
         </Row>

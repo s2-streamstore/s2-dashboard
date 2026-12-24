@@ -53,21 +53,25 @@ it('renders s2-lite, dashboard, and TypeScript SDK versions with links', async (
     </QueryClientProvider>
   );
 
-  const serverLink = await screen.findByRole('link', { name: '0.60.0' });
+  const serverLink = await screen.findByRole('link', {
+    name: 's2-lite 0.60.0',
+  });
   expect(serverLink.getAttribute('href')).toBe(
     'https://github.com/s2-streamstore/s2/tree/s2-lite-v0.60.0'
   );
 
-  const dashboardLink = screen.getByRole('link', { name: dashboardVersion });
+  const dashboardLink = screen.getByRole('link', {
+    name: `s2-dashboard ${dashboardVersion}`,
+  });
   expect(dashboardLink.getAttribute('href')).toBe(
     `https://github.com/s2-streamstore/s2-dashboard/tree/v${dashboardVersion}`
   );
-  expect(screen.getByText('Dashboard')).toBeTruthy();
 
-  const sdkLink = screen.getByRole('link', { name: sdkVersion });
+  const sdkLink = screen.getByRole('link', {
+    name: `@s2-dev/streamstore ${sdkVersion}`,
+  });
   expect(sdkLink.getAttribute('href')).toBe(
     `https://github.com/s2-streamstore/s2-sdk-typescript/tree/@s2-dev/streamstore@${sdkVersion}`
   );
-  expect(screen.getByText('TypeScript SDK')).toBeTruthy();
   expect(sdkVersion).toMatch(/^\d+\.\d+\.\d+/);
 });
