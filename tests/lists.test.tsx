@@ -73,14 +73,17 @@ for (const kind of ['basins', 'streams'] as const) {
       setup();
       await screen.findByRole('link', { name: name(0) });
       expect(
-        screen.getByRole('columnheader', { name: 'Created At (UTC)' })
+        screen.getByRole('columnheader', { name: 'Created At' })
       ).toBeTruthy();
       const row = screen.getByRole('link', { name: name(0) }).closest('tr');
       expect(row).not.toBeNull();
       expect(
-        within(row as HTMLTableRowElement).getByText(
-          'Jan 1, 1970, 00:00:00 UTC'
-        )
+        within(row as HTMLTableRowElement)
+          .getByText(/years ago$/)
+          .getAttribute('datetime')
+      ).toBe('1970-01-01T00:00:00.000Z');
+      expect(
+        within(row as HTMLTableRowElement).getByText(/years ago$/)
       ).toBeTruthy();
     });
 

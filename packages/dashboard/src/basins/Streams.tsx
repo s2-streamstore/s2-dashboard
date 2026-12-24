@@ -167,19 +167,6 @@ function StreamsList(): JSX.Element {
         />
       ) : (
         <>
-          {isMobile && (
-            <nav className="text-muted-foreground -mb-1 flex items-center gap-1.5 text-sm">
-              <Link
-                href={`/dashboard/${isBasinsRoute ? 'basins' : 'metrics'}`}
-                className="hover:text-foreground flex items-center gap-1 transition-colors"
-              >
-                <ArrowLeft className="size-4" />
-                {isBasinsRoute ? 'Basins' : 'Metrics'}
-              </Link>
-              <span>/</span>
-              <span className="text-foreground">Streams</span>
-            </nav>
-          )}
           <div
             className={`flex min-h-9 min-w-0 items-center gap-2 ${BasinMetrics ? '' : 'flex-wrap'}`}
           >

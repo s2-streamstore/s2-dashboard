@@ -41,3 +41,26 @@ export function parseUTCTimestamp(value: string): Date | null {
   const parsed = new Date(timestamp);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
+
+const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['year', 365 * 86400],
+  ['month', 30 * 86400],
+  ['week', 7 * 86400],
+  ['day', 86400],
+  ['hour', 3600],
+  ['minute', 60],
+];
+
+export function formatRelativeTime(
+  input: Date | string | number,
+  now: number = Date.now()
+): string {
+  const seconds = (new Date(input).getTime() - now) / 1000;
+  const format = new Intl.RelativeTimeFormat('en', { numeric: 'always' });
+  for (const [unit, size] of RELATIVE_UNITS) {
+    if (Math.abs(seconds) >= size) {
+      return format.format(Math.trunc(seconds / size), unit);
+    }
+  }
+  return 'just now';
+}
