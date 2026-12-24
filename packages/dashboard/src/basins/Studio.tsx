@@ -67,7 +67,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { cn } from '../lib/utils';
 import { BODY, CONTROL, HEADING, LABEL, SIZE_LABEL } from './studio-type';
 import {
-  formatTimeAgo,
   formatUTCDateTime,
   parseUTCTimestamp,
   toUTCDateTimeValue,
@@ -1371,20 +1370,9 @@ function StudioSession(): JSX.Element | null {
           )}
           <div className="ml-auto flex items-center gap-3">
             {tailInfo && tailInfo.seqNum > 0 && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="text-muted-foreground/70 text-[12px] whitespace-nowrap tabular-nums">
-                    Tail #{tailInfo.seqNum}
-                    {tailInfo.timestamp > 0 &&
-                      ` · ${formatTimeAgo(tailInfo.timestamp)}`}
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent className="text-xs">
-                  Next record gets #{tailInfo.seqNum}
-                  {tailInfo.timestamp > 0 &&
-                    `; last written ${formatUTCDateTime(tailInfo.timestamp)}`}
-                </TooltipContent>
-              </Tooltip>
+              <span className="text-muted-foreground/70 text-[12px] whitespace-nowrap tabular-nums">
+                {formatPosition(tailInfo)}
+              </span>
             )}
             <Button
               variant="ghost"
