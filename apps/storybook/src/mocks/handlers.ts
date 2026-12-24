@@ -14,7 +14,7 @@ export type FixtureState = 'ready' | 'loading' | 'empty' | 'error';
 
 export interface Scenario {
   state: FixtureState;
-  /** Added to every response; use it to watch loading and fade transitions. */
+  /** Added before client creation; use it to watch loading and fade transitions. */
   delayMs: number;
 }
 
@@ -37,9 +37,21 @@ export function resetScenario(next: Scenario, basinId?: string): void {
   current = { ...next, basins, streams };
 }
 
-async function gate(): Promise<Fixtures | Response> {
+// Delay before the SDK starts its timeout. An obsolete action must not
+// resume: even a rejected request can show a toast in the next story.
+export function scenarioTokenProvider() {
   const scenario = current;
-  await delay(scenario.delayMs);
+  return async (): Promise<string> => {
+    if (scenario.delayMs) await delay(scenario.delayMs);
+    if (scenario !== current || scenario.state === 'loading') {
+      return new Promise<string>(() => {});
+    }
+    return 'storybook';
+  };
+}
+
+function gate(): Fixtures | Response {
+  const scenario = current;
   if (scenario.state === 'error') {
     return HttpResponse.json(
       { code: 'storybook', message: 'Synthetic Storybook failure' },
@@ -89,14 +101,14 @@ export const handlers = [
   http.get('/dashboard/config.json', () => HttpResponse.json(SERVER_INFO)),
 
   http.get('/v1/basins', async ({ request }) => {
-    const data = await gate();
+    const data = gate();
     if (data instanceof Response) return data;
     const page = paginate(data.basins, new URL(request.url), (b) => b.name);
     return HttpResponse.json({ basins: page.items, has_more: page.hasMore });
   }),
 
   http.post('/v1/basins', async ({ request }) => {
-    const data = await gate();
+    const data = gate();
     if (data instanceof Response) return data;
     const { basin } = (await request.json()) as { basin: string };
     if (data.basins.some((b) => b.name === basin)) return conflict('Basin');
@@ -115,7 +127,7 @@ export const handlers = [
   }),
 
   http.get('/v1/basins/:basin', async ({ params }) => {
-    const data = await gate();
+    const data = gate();
     if (data instanceof Response) return data;
     return data.basins.some((b) => b.name === params.basin)
       ? HttpResponse.json(BASIN_CONFIG)
@@ -123,14 +135,14 @@ export const handlers = [
   }),
 
   http.delete('/v1/basins/:basin', async ({ params }) => {
-    const data = await gate();
+    const data = gate();
     if (data instanceof Response) return data;
     data.basins = data.basins.filter((b) => b.name !== params.basin);
     return new HttpResponse(null, { status: 202 });
   }),
 
   http.get('/v1/streams', async ({ request }) => {
-    const data = await gate();
+    const data = gate();
     if (data instanceof Response) return data;
     const list = basinStreams(data, request);
     if (!list) return notFound('Basin');
@@ -139,7 +151,7 @@ export const handlers = [
   }),
 
   http.post('/v1/streams', async ({ request }) => {
-    const data = await gate();
+    const data = gate();
     if (data instanceof Response) return data;
     const list = basinStreams(data, request);
     if (!list) return notFound('Basin');
@@ -157,7 +169,7 @@ export const handlers = [
   }),
 
   http.get('/v1/streams/:stream/records/tail', async ({ request, params }) => {
-    const data = await gate();
+    const data = gate();
     if (data instanceof Response) return data;
     const found = basinStreams(data, request)?.find(
       (s) => s.name === params.stream
@@ -169,7 +181,7 @@ export const handlers = [
   }),
 
   http.get('/v1/streams/:stream', async ({ request, params }) => {
-    const data = await gate();
+    const data = gate();
     if (data instanceof Response) return data;
     const found = basinStreams(data, request)?.some(
       (s) => s.name === params.stream
@@ -178,7 +190,7 @@ export const handlers = [
   }),
 
   http.delete('/v1/streams/:stream', async ({ request, params }) => {
-    const data = await gate();
+    const data = gate();
     if (data instanceof Response) return data;
     const name = request.headers.get('s2-basin');
     if (!name || !data.streams[name]) return notFound('Basin');

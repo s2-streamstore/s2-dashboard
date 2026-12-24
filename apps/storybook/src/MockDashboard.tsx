@@ -17,11 +17,11 @@ import {
   useToast,
 } from '@s2-dev/dashboard';
 import { parseRoute, type ParsedRoute } from '../../lite/src/router';
+import { scenarioTokenProvider } from './mocks/handlers';
 
 export interface MockDashboardProps {
   /* Starting route, e.g. `/dashboard/basins/demo-basin-one`. */
   path: string;
-  loading: boolean;
   /* Cloud-only tabs; s2.dev passes both. */
   slots?: DashboardSlots;
   children: (route: ParsedRoute) => ReactNode;
@@ -34,7 +34,6 @@ export interface MockDashboardProps {
  */
 export function MockDashboard({
   path,
-  loading,
   slots,
   children,
 }: MockDashboardProps): ReactElement {
@@ -77,9 +76,7 @@ export function MockDashboard({
       }
     );
     return {
-      // Stay pending before the SDK starts its request timeout.
-      getToken: () =>
-        loading ? new Promise<string>(() => {}) : Promise.resolve('storybook'),
+      getToken: scenarioTokenProvider(),
       endpoints: { account: location.origin, basin: location.origin },
       scopeKey: 'storybook',
       capabilities: { locations: false, storageClasses: false },
@@ -94,7 +91,7 @@ export function MockDashboard({
     };
     // `route` is derived from `href`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [href, loading, slots]);
+  }, [href, slots]);
 
   return (
     <QueryClientProvider client={queryClient}>

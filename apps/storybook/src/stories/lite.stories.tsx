@@ -9,8 +9,8 @@ const meta: Meta<StoryArgs> = {
   title: 'Lite',
   args: { path: '/dashboard/basins', state: 'ready', delayMs: 0 },
   argTypes,
-  render: ({ path, state }) => (
-    <MockDashboard path={path} loading={state === 'loading'}>
+  render: ({ path }) => (
+    <MockDashboard path={path}>
       {(route) => (
         <main className="mx-auto w-full max-w-screen-2xl p-4">
           <View view={route.view} />
@@ -48,7 +48,7 @@ export const SplitEmptyBasin: Story = {
 export const SplitManyStreams: Story = {
   args: { path: '/dashboard/basins/iot-telemetry-eu-central' },
 };
-/** Every response takes 800ms; click between basins to watch the fades. */
+/** Client setup takes 800ms; click between basins to watch the fades. */
 export const SplitSlowNetwork: Story = { args: { path: SPLIT, delayMs: 800 } };
 export const StreamsNarrow: Story = {
   args: { path: SPLIT },

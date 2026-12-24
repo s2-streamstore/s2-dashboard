@@ -1,5 +1,9 @@
 import { expect, it, vi } from 'vitest';
-import { handlers, resetScenario } from '../apps/storybook/src/mocks/handlers';
+import {
+  handlers,
+  resetScenario,
+  scenarioTokenProvider,
+} from '../apps/storybook/src/mocks/handlers';
 
 async function request(path: string, init?: RequestInit) {
   const request = new Request(new URL(path, location.origin), init);
@@ -13,19 +17,21 @@ async function request(path: string, init?: RequestInit) {
   throw new Error(`No response for ${path}`);
 }
 
-it('isolates pending deletes from the next story', async () => {
+it('does not dispatch delayed writes or their toasts after changing stories', async () => {
   vi.useFakeTimers();
   try {
     resetScenario({ state: 'ready', delayMs: 800 });
-    const pending = request('/v1/basins/analytics-prod', { method: 'DELETE' });
+    const getToken = scenarioTokenProvider();
+    const submit = vi.fn();
+    void getToken().then(submit);
     await vi.advanceTimersByTimeAsync(100);
     resetScenario({ state: 'ready', delayMs: 0 });
-    await vi.advanceTimersByTimeAsync(700);
-    expect((await pending).status).toBe(202);
+    await vi.advanceTimersByTimeAsync(800);
+    expect(submit).not.toHaveBeenCalled();
+    await expect(scenarioTokenProvider()()).resolves.toBe('storybook');
   } finally {
     vi.useRealTimers();
   }
-  expect((await request('/v1/basins/analytics-prod')).status).toBe(200);
 });
 
 it('lists streams for every basin shown in the ready story', async () => {
